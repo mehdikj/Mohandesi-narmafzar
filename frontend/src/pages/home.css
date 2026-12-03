@@ -1,0 +1,256 @@
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: 35px;
+}
+
+/* Hero Section */
+.hero-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 390px;
+  padding: 55px 65px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(120deg, #667eea, #764ba2);
+  color: #ffffff;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: 62%;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  margin-bottom: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 13px;
+}
+
+.hero-content h1 {
+  margin-bottom: 18px;
+  font-size: clamp(27px, 3vw, 39px);
+  font-weight: 800;
+  line-height: 1.8;
+}
+
+.hero-content h1 span {
+  display: block;
+  color: #ffe08a;
+}
+
+.hero-content p {
+  max-width: 600px;
+  margin-bottom: 28px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 15px;
+  line-height: 2.2;
+}
+
+.hero-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 570px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #85899b;
+  box-shadow: 0 10px 30px rgba(30, 25, 80, 0.15);
+}
+
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: none;
+  outline: none;
+  color: #292d3e;
+  font-size: 13px;
+}
+
+.hero-search button {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #667eea;
+  color: #ffffff;
+  font-size: 13px;
+  transition: background 0.2s ease;
+}
+
+.hero-search button:hover {
+  background: #5366d8;
+}
+
+/* Hero Visual */
+.hero-visual {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35%;
+  min-height: 270px;
+}
+
+.hero-book-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 220px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 45px;
+  background: rgba(255, 255, 255, 0.13);
+  transform: rotate(-8deg);
+}
+
+.floating-card {
+  position: absolute;
+  right: -20px;
+  bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  padding: 15px;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #5366d8;
+  box-shadow: 0 10px 30px rgba(30, 25, 80, 0.2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Home Stats */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-item > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.stat-item div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.stat-item strong {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.stat-item span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+  .hero-section {
+    padding: 40px;
+  }
+
+  .hero-content {
+    width: 65%;
+  }
+
+  .hero-visual {
+    width: 30%;
+  }
+
+  .hero-book-icon {
+    width: 160px;
+    height: 160px;
+  }
+
+  .hero-book-icon svg {
+    width: 85px;
+  }
+}
+
+@media (max-width: 650px) {
+  .hero-section {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 30px 22px;
+    text-align: center;
+  }
+
+  .hero-content {
+    width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: 27px;
+  }
+
+  .hero-content p {
+    font-size: 13px;
+  }
+
+  .hero-search {
+    gap: 7px;
+  }
+
+  .hero-search input {
+    font-size: 11px;
+  }
+
+  .hero-search button {
+    padding: 10px 13px;
+    font-size: 11px;
+  }
+
+  .hero-visual {
+    width: 100%;
+    min-height: 190px;
+    margin-top: 25px;
+  }
+
+  .hero-book-icon {
+    width: 145px;
+    height: 145px;
+  }
+
+  .floating-card {
+    right: 0;
+    bottom: 0;
+    max-width: 220px;
+  }
+
+  .home-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stat-item {
+    padding: 18px;
+  }
+}
