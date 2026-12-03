@@ -1,0 +1,10 @@
+
+function Register() {
+  return (
+    <div>
+      <h1>ثبت نام</h1>
+    </div>
+  );
+}
+
+export default Register;
