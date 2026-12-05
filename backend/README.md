@@ -1,322 +1,224 @@
-# Digital Library — Sprint 1 Backend
+# Digital Library Backend
 
-Backend foundation for a web-based digital library. This project is being
-developed incrementally across multiple sprints.
+Django REST Framework backend for the digital library. This document covers backend behavior only. Run commands from this directory (`backend`).
 
-## Sprint 1 Features
+## Services and runtime
 
-- User registration and JWT authentication
-- User roles: Super Admin, Librarian, and Registered User
-- Current-user API endpoint
-- Author and category management
-- Digital resource registration and listing
-- PDF and EPUB file validation
-- SHA-256-based duplicate file detection
-- Basic resource access control
-- Django Admin
-- OpenAPI schema and Swagger UI
-- PostgreSQL database and Django migrations
-- Automated tests for selected Sprint 1 workflows
+Docker Compose defines:
 
-## Technology Stack
+- `web`: Django API and development server
+- `db`: PostgreSQL
+- `qdrant`: vector database for indexed resource chunks
+- `worker`: continuously processes queued PDF OCR and EPUB extraction/indexing jobs
 
-- Python
-- Django
-- Django REST Framework
-- PostgreSQL
-- Docker Compose
-- Simple JWT
-- drf-spectacular
-- pytest and pytest-django
+The API uses Ollama for embedding/chat services through `OLLAMA_BASE_URL`; Ollama is an external service and is not started by this Compose file. Uploaded files are stored under Django media storage. PostgreSQL and Qdrant data use named Compose volumes.
 
-## Requirements
+Configure `.env` from `.env.example`, including `DJANGO_SECRET_KEY` and database credentials. Start the stack with `docker compose up --build -d` and inspect it with `docker compose ps`.
 
-- Python 3.12 or newer
-- Git
-- Docker Desktop with WSL2 integration (recommended)
-- Docker Compose
+## Resource lifecycle and access
 
-A local PostgreSQL installation can also be used instead of Docker.
+Resources follow `DRAFT -> PUBLISHED -> ARCHIVED`.
 
-## Setup on Ubuntu / WSL2
+- Librarians can create resources, and can list/retrieve/manage drafts they created or have an active `MANAGE_RESOURCE` grant for.
+- Super Admin can manage resources in every lifecycle state.
+- Ordinary users see only published resources allowed by the resource access policy and grants/subscriptions. Drafts and archived resources do not appear in public search or ordinary retrieval.
+- Generic resource updates require `expected_updated_at` and cannot change `status`. Publication and archive are separate audited operations.
+- Publication requires a current version timestamp, a non-blank title, a valid access policy, and an active, readable, supported file whose type, size, and SHA-256 match its stored metadata.
+- Archive is allowed for published resources. Repeating archive is idempotent.
+- Librarians may create, complete, publish, archive and manage resources within their scope, but only a Super Admin can permanently delete a resource.
+- A Librarian or registered user can create an incomplete draft; publication remains blocked until a title, access policy and valid active file are present.
+- OCR and vector indexing are only valid for active files belonging to published resources.
+- `DELETE /api/v1/resources/{id}/` permanently removes an authorized resource, its files, OCR jobs, chunks, grants, and other cascading relations. It records a `RESOURCE_DELETED` audit snapshot and attempts Qdrant cleanup before database deletion. File storage cleanup runs after transaction commit.
 
-Run the following commands from the repository root:
+Main resource endpoints:
 
-```bash
-cd backend
-```
+- `GET, POST /api/v1/resources/`
+- `GET, PATCH, PUT, DELETE /api/v1/resources/{id}/`
+- `POST /api/v1/resources/{id}/publish/`
+- `POST /api/v1/resources/{id}/archive/`
+- `GET /api/v1/resources/{id}/files/{file_id}/download/`
+- `GET /api/v1/resources/{id}/files/{file_id}/read/`
+- `GET /api/v1/resources/search/`
+- `POST /api/v1/resources/bulk/`
 
-Create and activate a virtual environment:
+Online reading requires the independent `READ` permission; it does not grant `DOWNLOAD` access, and download permission does not grant reading access. The read endpoint serves PDF/EPUB files inline and supports single-byte-range requests (`206 Partial Content`). Unsatisfiable ranges return `416`; multiple ranges currently fall back to a full `200` response.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+Publish/archive requests include `expected_updated_at` in the request body. Bulk registration accepts multipart form data with an `items` JSON array. Each item names its uploaded file using `file_key`; the response reports success or a validation failure per item. Registration uses the regular serializer and file validation, including SHA-256 duplicate detection.
 
-Install dependencies:
+## Search and management filters
 
-```bash
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+Resource search supports query matching over resource metadata and readable extracted text, pagination, category/category IDs, language, file type, year or year range with calendar, access status, and sorting (`relevance`, `title`, `publication_year`, `created_at`). Query text can match title, publisher, keywords, description, authors, category, tags, and readable extracted content.
 
-Create the environment file:
+Authenticated Librarians and Super Admins may additionally request lifecycle status (`DRAFT`, `PUBLISHED`, `ARCHIVED`) and latest active-file `ocr_status` / `indexing_status` filters. These management filters are rejected for ordinary users. File type, category, language, year/calendar and sort validation is shared with Agentic AI retrieval. OCR text and snippets are selected only after READ permission is established.
 
-```bash
-cp .env.example .env
-```
+The Django Resource admin also provides status, access policy, active file type, and OCR processing filters, with title/publisher/ISBN/keyword search.
 
-Edit `.env` and configure the Django secret key and database credentials.
+## Files, OCR, EPUB, and vector indexing
 
-Do not commit `.env` to Git.
+Resource files are validated as PDF or EPUB, have SHA-256 duplicate checks and monotonically increasing versions, and allow one active file per resource. File replacement deactivates the previous version and activates the validated replacement.
 
-## Setup on Windows (PowerShell)
+Create an extraction job for an active file with:
 
-Run the following commands from the repository root:
+`POST /api/v1/resources/{resource_file_id}/ocr/`
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+Retry a failed extraction or indexing job with:
 
-Edit `.env` and configure the Django secret key and database credentials.
+`POST /api/v1/ocr/{job_id}/retry/`
 
-## PostgreSQL with Docker Compose
+Retry is restricted to Librarians and Super Admins with management scope for the resource. It resets the OCR and indexing state to pending and clears prior error text.
 
-Docker Compose is the recommended database setup for local development.
+The worker processes PDF text/OCR and EPUB XHTML/HTML text. EPUB extraction reads manifest documents in spine order without extracting archive paths to disk, rejects invalid archives, symbolic links, excessive entry counts, and archives expanding beyond the configured extraction limit. Extracted text is chunked and indexed using the existing Qdrant pipeline. The resource search path searches completed extraction jobs and applies the same READ permission checks to PDF and EPUB text.
 
-The Compose configuration reads database settings from `.env`.
-The default host port is `5433`, mapped to PostgreSQL's container port `5432`.
+The worker claims pending jobs with database row locking. Run one job for diagnosis with `docker compose exec web python manage.py process_ocr_jobs --once`; the Compose worker normally polls continuously.
 
-Start the database from the `backend` directory:
+## Subscriptions and audit
 
-```bash
-docker compose up -d db
-```
+Subscription access checks require an active user, active plan, `ACTIVE` subscription, and a current date range. Expiration synchronization changes due `ACTIVE` records to `EXPIRED`, leaves cancelled records unchanged, and writes system audit events. It runs when subscription lists are read and can be scheduled with:
 
-Check the container:
+`docker compose exec web python manage.py expire_subscriptions`
 
-```bash
-docker compose ps
-```
+Renewal, activation and cancellation use the existing subscription endpoints and audit conventions. Access checks still enforce `end_date` even before a synchronization run.
 
-To inspect the resolved Compose configuration:
+API operations such as resource creation, file replacement, publication, archival, deletion, bulk registration, taxonomy updates, and subscription changes use the shared AuditLog service. Historical AI citations preserve title and excerpt snapshots.
 
-```bash
-docker compose config
-```
+## AI Search
 
-Make sure the database settings in `.env` match the Compose configuration.
+`POST /api/v1/ai-search/` parses the query intent and attempts vector retrieval. It applies shared Advanced Search filters, filters inactive files, checks READ before returning chunk text, and stores citations. Retrieval exceptions use Advanced Search fallback while preserving parsed filters. The response contract includes `query`, `answer`, `citations`, `results_count`, `search_mode`, `fallback_used`, `notice`, and `think`.
 
-Example local development settings:
+## API documentation
 
-```env
-POSTGRES_HOST=127.0.0.1
-POSTGRES_PORT=5433
-POSTGRES_DB=digital_library
-POSTGRES_USER=library
-POSTGRES_PASSWORD=library
-```
-
-The example credentials are for local development only. Use strong credentials
-and secure secret management outside local development.
-# اجرای پروژه با Docker
-
-## ۱. پیش‌نیازها
-
-برای اجرای پروژه به موارد زیر نیاز است:
-
-- Docker Desktop
-- فعال بودن موتور Docker با پشتیبانی WSL2
-- Git
-- دسترسی به ترمینال Ubuntu یا WSL
-
-## ۲. دریافت پروژه
-
-```bash
-git clone https://github.com/AriaAlimahmoodi/Mohandesi-narmafraz.git
-cd Mohandesi-narmafraz/backend
-```
-
-## ۳. تنظیم متغیرهای محیطی
-
-فایل نمونه تنظیمات را کپی کنید:
-
-```bash
-cp .env.example .env
-```
-
-مقادیر فایل `.env` را متناسب با محیط خود تنظیم کنید:
-
-```env
-DJANGO_DEBUG=True
-DJANGO_SECRET_KEY=your-secret-key
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-POSTGRES_DB=digital_library
-POSTGRES_USER=library
-POSTGRES_PASSWORD=your-database-password
-POSTGRES_HOST=127.0.0.1
-POSTGRES_PORT=5433
-```
-
-**نکته امنیتی:** فایل `.env` شامل اطلاعات محرمانه است و نباید در Git ثبت شود. برای محیط واقعی نیز باید از Secret Key و رمز عبور امن استفاده شود.
-
-## ۴. ساخت و اجرای سرویس‌ها
-
-از پوشه `backend` اجرا کنید:
-
-```bash
-docker compose up --build -d
-```
-
-این دستور تصویر Django را می‌سازد و سرویس‌های زیر را اجرا می‌کند:
-
-- `web`: برنامه Django و API
-- `db`: پایگاه داده PostgreSQL
-
-سرویس Django پس از سالم شدن سرویس PostgreSQL اجرا می‌شود.
-
-## ۵. بررسی وضعیت سرویس‌ها
-
-```bash
-docker compose ps
-```
-
-برای مشاهده گزارش Django:
-
-```bash
-docker compose logs --tail=50 web
-```
-
-برای مشاهده گزارش PostgreSQL:
-
-```bash
-docker compose logs --tail=50 db
-```
-
-## ۶. اجرای Migrationها
-
-```bash
-docker compose exec web python manage.py migrate
-```
-
-## ۷. ساخت حساب مدیر
-
-```bash
-docker compose exec web python manage.py createsuperuser
-```
-
-مراحل وارد کردن نام کاربری، ایمیل و رمز عبور را تکمیل کنید.
-
-## ۸. دسترسی به سامانه
-
-پس از اجرای موفق سرویس‌ها:
-
-- مستندات API و Swagger: http://127.0.0.1:8000/api/docs/
-- پنل مدیریت Django: http://127.0.0.1:8000/admin/
-
-## ۹. اجرای تست‌ها
-
-```bash
-docker compose exec web pytest -q
-```
-
-برای بررسی تنظیمات Django:
-
-```bash
-docker compose exec web python manage.py check
-```
-
-## ۱۰. توقف سرویس‌ها
-
-برای متوقف کردن سرویس‌ها بدون حذف داده‌های پایگاه داده:
-
-```bash
-docker compose stop
-```
-
-برای اجرای مجدد:
-
-```bash
-docker compose start
-```
-
-برای خاموش کردن سرویس‌ها و حذف کانتینرها، بدون حذف Volume دیتابیس:
-
-```bash
-docker compose down
-```
-
-**هشدار:** از `docker compose down -v` استفاده نکنید، مگر اینکه عمداً بخواهید Volume و داده‌های پایگاه داده Docker را حذف کنید.
-
-## ۱۱. نکات توسعه
-
-- فایل‌های بارگذاری‌شده در پوشه `backend/media` نگهداری می‌شوند.
-- داده‌های PostgreSQL در Docker Volume ذخیره می‌شوند.
-- تغییرات کد و تنظیمات باید با تست‌های خودکار بررسی شوند.
-- فایل `.env`، رمزها و کلیدهای محرمانه نباید به مخزن Git ارسال شوند.
-- دستور اجرای فعلی Django از `runserver` استفاده می‌کند و برای توسعه و نمایش محلی است؛ برای استقرار Production باید سرور مناسب و تنظیمات امنیتی Production پیکربندی شوند.
-## Database Migrations
-
-After configuring the environment and starting PostgreSQL, run:
-
-```bash
-python manage.py migrate
-```
-
-Create a Django superuser:
-
-```bash
-python manage.py createsuperuser
-```
-
-## Run the Development Server
-
-```bash
-python manage.py runserver
-```
-
-The development server is available at:
-
-http://127.0.0.1:8000/
-
-## Run Tests
-
-Run the automated test suite from the `backend` directory:
-
-```bash
-python -m pytest -v
-```
-
-The current Sprint 1 tests cover selected authentication, public resource
-listing, and librarian resource registration workflows.
-
-## API Documentation
-
-When the development server is running:
+With `web` running:
 
 - Swagger UI: http://127.0.0.1:8000/api/docs/
 - OpenAPI schema: http://127.0.0.1:8000/api/schema/
+- Django admin: http://127.0.0.1:8000/admin/
 
-## Django Admin
+## Authentication and account security
 
-http://127.0.0.1:8000/admin/
+- `POST /api/v1/auth/register/` creates a registered user. Registration is throttled with `DRF_REGISTRATION_THROTTLE_RATE`.
+- `POST /api/v1/auth/login/` obtains access and refresh JWTs. Login is throttled with `DRF_LOGIN_THROTTLE_RATE`.
+- `POST /api/v1/auth/refresh/` rotates only the access-token contract as configured; existing refresh behavior is preserved.
+- `POST /api/v1/auth/password/change/` requires authentication and JSON fields `current_password` and `new_password`. Django password validators are applied and password values are never returned or written to the audit log.
+- A successful password change blacklists all outstanding refresh tokens for the user. Existing access tokens remain valid only until their configured JWT expiry; the system does not currently add access-token revocation state.
+- `POST /api/v1/auth/logout/` requires authentication and a `refresh` token. The refresh token is added to the JWT blacklist and cannot be refreshed again.
 
-Sign in using the superuser account created with `createsuperuser`.
+Invalid or already-blacklisted refresh tokens return a validation response and are not exposed in logs.
 
-## Current Sprint 1 Limitations
+## Production security configuration
 
-The following capabilities are not yet fully implemented:
+For development, `DJANGO_ENV=development` and `DJANGO_DEBUG=False` are safe defaults. Development can use the local secret fallback.
 
-- Subscription lifecycle and subscription-based access
-- Advanced group-specific and confidential permission management
-- Complete resource publishing and archival workflows
-- Secure online reading and file downloading
-- File replacement and complete resource version management
-- Advanced search, filtering, and pagination
+For production:
 
-These capabilities are planned for subsequent development sprints.
+- Set `DJANGO_ENV=production`.
+- Set a strong, externally managed `DJANGO_SECRET_KEY`; startup fails when it is missing.
+- Set `DJANGO_DEBUG=False`; startup fails if debug is enabled.
+- Set `DJANGO_ALLOWED_HOSTS` to an explicit comma-separated host list; wildcard hosts are rejected.
+- Set `DJANGO_SECURE_SSL_REDIRECT=True` behind HTTPS as appropriate.
+- Set `DJANGO_SECURE_HSTS_SECONDS` to a positive value only after HTTPS and domain rollout are verified.
+- Use secure cookies and HTTPS termination; the settings enforce secure cookies in production.
+- Keep database credentials and external-service credentials out of source control.
+
+Development throttling and environment limits are configurable with `DRF_LOGIN_THROTTLE_RATE`, `DRF_REGISTRATION_THROTTLE_RATE`, `DRF_ANON_THROTTLE_RATE`, and `DRF_USER_THROTTLE_RATE`.
+
+## Backup and restore
+
+Do not run destructive volume commands. The existing Compose volumes are `postgres_data` and `qdrant_data`.
+
+Create a PostgreSQL backup without stopping the stack:
+
+```bash
+docker compose exec -T db pg_dump -U library -d digital_library -Fc > digital_library.dump
+```
+
+Verify and restore it into an isolated test database first:
+
+```bash
+docker compose exec -T db createdb -U library digital_library_verify
+docker compose exec -T db pg_restore -U library -d digital_library_verify --clean --if-exists < digital_library.dump
+docker compose exec -T db psql -U library -d digital_library_verify -c "SELECT count(*) FROM django_migrations;"
+```
+
+Drop the verification database only after checking it:
+
+```bash
+docker compose exec -T db dropdb -U library digital_library_verify
+```
+
+Back up uploaded resource files from the backend media directory:
+
+```bash
+tar -czf digital-library-media.tgz -C backend/media .
+```
+
+Restore media into an isolated directory first and verify checksums and file counts before replacing live media:
+
+```bash
+mkdir verify-media
+tar -tzf digital-library-media.tgz
+tar -xzf digital-library-media.tgz -C verify-media
+find verify-media -type f -print0 | sort -z | xargs -0 sha256sum
+```
+
+Never restore only PostgreSQL or only media without verifying both against the same backup point.
+
+## Checks, migrations, and tests
+
+Run Django checks and migration consistency checks in the web container:
+
+```bash
+docker compose exec -T web python manage.py check
+docker compose exec -T web python manage.py makemigrations --check --dry-run
+```
+
+Run focused tests or the full backend suite through Docker Compose:
+
+```bash
+docker compose exec -T web python manage.py test apps.resources apps.access_control
+docker compose exec -T web python manage.py test apps.ai_search apps.document_processing
+docker compose exec -T web python manage.py test apps.resources.test_postgres_acceptance
+docker compose exec -T web python manage.py test
+```
+
+Do not use `docker compose down -v` unless intentionally deleting development database and vector data.
+
+## Last verified backend test run
+
+Verification branch: `sprint-3/backend-foundation`
+Verified commits: b833f62 and 6713284 contain the online-reading implementation and permission tests. The final file-handle cleanup adjustment, CI updates, and Sprint 3 documentation remain in the local working tree.
+
+Run the full suite with the dedicated test settings. These settings disable HTTPS redirection only for Django's test client; production settings remain unchanged:
+
+```bash
+docker compose exec -T web python manage.py test --settings=config.test_settings --keepdb --verbosity 1
+```
+
+Latest local Docker/PostgreSQL result:
+
+- Tests discovered: 313
+- Passed: 311
+- Skipped: 2
+- Failures: 0
+- Errors: 0
+- Duration: 113.572 seconds
+
+Additional checks previously completed:
+
+- Django system check: passed, 0 issues
+- Migration consistency check: passed, no model changes detected
+- HTTPS redirect security tests: 2 passed
+- Live OCR worker/Qdrant integration test: 1 passed
+
+The test suite includes mocked Ollama/Qdrant failure and OCR/indexing exceptions for fallback and failure-state coverage. Live integration checks are listed separately below. Test totals are local verification results; consult the GitHub Actions run for the CI result on the pushed commit.
+
+## External integration verification
+
+On the current Docker environment:
+
+- PostgreSQL 19 was available and the real PostgreSQL concurrency acceptance tests passed.
+- Qdrant live upsert, search and point-delete operations passed.
+- Ollama was reachable and `bge-m3:latest` embedding plus `qwen3:4b` chat requests returned HTTP 200.
+- Tesseract 5.5.0 recognized text from the existing OCR image.
+- Live PDF text extraction returned 1963 characters from `downloaded_resource.pdf`.
+- GitHub Actions workflow `.github/workflows/backend-ci.yml` is configured for `sprint-2/backend-foundation` and `sprint-3/backend-foundation`.
+- The repository owner confirmed that the workflow run for the latest pushed Sprint 2 change completed with a green/success status. The run is separate from the local Docker test result.
