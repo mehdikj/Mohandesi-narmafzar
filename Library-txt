@@ -1,0 +1,1 @@
+react-router-dom، axios، @tanstack/react-query، react-hook-form + zod، MUI (با stylis-plugin-rtl) یا Tailwind، @fontsource/vazirmatn، react-hot-toast. برای مرحله بعد: react-pdf و react-reader. نصب و تنظیم RTL و interceptor توکن انجام شود. django-cors-headers در بک‌اند اضافه شود.
