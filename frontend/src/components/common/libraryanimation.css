@@ -1,0 +1,572 @@
+/* =========================================
+   FULL PAGE BACKGROUND
+========================================= */
+
+.library-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 14% 42%, rgba(139, 112, 220, 0.13), transparent 32%),
+    radial-gradient(ellipse at 87% 68%, rgba(112, 177, 220, 0.15), transparent 34%),
+    radial-gradient(ellipse at 50% 50%, rgba(166, 145, 224, 0.06), transparent 55%);
+}
+
+/* =========================================
+   LEFT BOOK GROUP
+========================================= */
+
+.art-left-cluster {
+  position: absolute;
+  width: 480px;
+  height: 460px;
+  left: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(139, 112, 220, 0.13), transparent 58%),
+    radial-gradient(circle at 25% 25%, rgba(130, 185, 225, 0.12), transparent 35%);
+}
+
+.art-left-cluster::before,
+.art-left-cluster::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.art-left-cluster::before {
+  width: 390px;
+  height: 390px;
+  left: 35px;
+  top: 35px;
+  border: 1px solid rgba(151, 129, 218, 0.16);
+  box-shadow:
+    0 0 35px rgba(139, 112, 220, 0.1),
+    inset 0 0 35px rgba(139, 112, 220, 0.07);
+}
+
+.art-left-cluster::after {
+  width: 280px;
+  height: 280px;
+  left: 90px;
+  top: 90px;
+  border: 1px solid rgba(130, 185, 225, 0.2);
+  box-shadow: 0 0 45px rgba(130, 185, 225, 0.12);
+}
+
+/* =========================================
+   RIGHT BOOK GROUP
+========================================= */
+
+.art-right-cluster {
+  position: absolute;
+  width: 390px;
+  height: 440px;
+  right: 3%;
+  top: 50%;
+  transform: translateY(-50%);
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(118, 157, 220, 0.14), transparent 62%),
+    radial-gradient(circle at 70% 30%, rgba(164, 135, 222, 0.1), transparent 40%);
+}
+
+.art-right-cluster::before {
+  content: "";
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  left: 40px;
+  top: 55px;
+  border: 1px solid rgba(139, 151, 220, 0.16);
+  border-radius: 50%;
+  box-shadow:
+    0 0 35px rgba(120, 145, 220, 0.1),
+    inset 0 0 35px rgba(139, 112, 220, 0.06);
+}
+
+/* =========================================
+   BOOK STRUCTURE
+========================================= */
+
+.art-book {
+  position: absolute;
+  width: 145px;
+  height: 195px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(14px 22px 18px rgba(48, 42, 100, 0.22));
+}
+
+.book-front {
+  position: absolute;
+  inset: 0;
+  padding: 22px 14px;
+  border-radius: 5px 13px 13px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.48);
+  box-shadow:
+    inset 7px 0 0 rgba(0, 0, 0, 0.1),
+    inset -2px 0 8px rgba(255, 255, 255, 0.15),
+    5px 5px 12px rgba(35, 25, 75, 0.12);
+  overflow: hidden;
+}
+
+.book-front::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 3px 8px 8px 3px;
+  pointer-events: none;
+}
+
+.book-pages {
+  position: absolute;
+  width: 13px;
+  height: 184px;
+  right: -9px;
+  top: 6px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #fffdf6 0px,
+    #fffdf6 3px,
+    #ded9d1 4px
+  );
+  transform: skewY(8deg);
+  border-radius: 0 4px 4px 0;
+  box-shadow: 3px 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.book-spine {
+  position: absolute;
+  width: 13px;
+  height: 195px;
+  left: -7px;
+  top: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.12));
+  border-radius: 5px 0 0 5px;
+  transform: skewY(-5deg);
+}
+
+.book-small-title {
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  z-index: 1;
+}
+
+.book-front strong {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  text-align: center;
+  line-height: 1.15;
+  z-index: 1;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.book-symbol {
+  font-size: 29px;
+  margin-top: 13px;
+  z-index: 1;
+}
+
+.book-author {
+  font-size: 6px;
+  letter-spacing: 1px;
+  margin-top: 10px;
+  z-index: 1;
+}
+
+/* =========================================
+   ORIGINAL LEFT BOOKS
+========================================= */
+
+.book-purple .book-front {
+  background: linear-gradient(145deg, #a18ae8 0%, #8063ca 48%, #59418f 100%);
+  color: #fff;
+}
+
+.book-blue .book-front {
+  background: linear-gradient(145deg, #9bd0ec 0%, #639bc7 48%, #3d699d 100%);
+  color: #fff;
+}
+
+.book-cream .book-front {
+  background: linear-gradient(145deg, #fae7bd 0%, #e8c58f 48%, #c7945d 100%);
+  color: #674a37;
+}
+
+.book-purple {
+  left: 135px;
+  top: 100px;
+  transform: rotate(-13deg);
+  animation: bookFloatOne 6s ease-in-out infinite;
+}
+
+.book-blue {
+  left: 260px;
+  top: 155px;
+  transform: rotate(12deg);
+  animation: bookFloatTwo 7s ease-in-out infinite;
+}
+
+.book-cream {
+  left: 65px;
+  top: 230px;
+  transform: rotate(9deg) scale(0.83);
+  animation: bookFloatThree 5.5s ease-in-out infinite;
+}
+
+/* =========================================
+   NEW RIGHT BOOKS
+========================================= */
+
+.book-lilac .book-front {
+  background: linear-gradient(145deg, #c0a9ef 0%, #987bd5 48%, #7053ad 100%);
+  color: #fff;
+}
+
+.book-teal .book-front {
+  background: linear-gradient(145deg, #a4e0df 0%, #65b9bd 48%, #3e858e 100%);
+  color: #fff;
+}
+
+.book-rose .book-front {
+  background: linear-gradient(145deg, #f3c7d9 0%, #d994b8 48%, #a96696 100%);
+  color: #fff;
+}
+
+.book-lilac {
+  left: 115px;
+  top: 45px;
+  transform: rotate(13deg) scale(0.78);
+  animation: rightBookFloatOne 6.5s ease-in-out infinite;
+}
+
+.book-teal {
+  left: 195px;
+  top: 180px;
+  transform: rotate(-13deg) scale(0.88);
+  animation: rightBookFloatTwo 7.5s ease-in-out infinite;
+}
+
+.book-rose {
+  left: 25px;
+  top: 205px;
+  transform: rotate(9deg) scale(0.7);
+  animation: rightBookFloatThree 6s ease-in-out infinite;
+}
+
+/* =========================================
+   LEFT STARS
+========================================= */
+
+.art-star,
+.art-sparkle {
+  position: absolute;
+  color: #9178d4;
+  text-shadow: 0 0 12px rgba(145, 120, 212, 0.55);
+  animation: starTwinkle 3s ease-in-out infinite;
+}
+
+.star-one {
+  top: 45px;
+  left: 240px;
+  font-size: 39px;
+}
+
+.star-two {
+  top: 185px;
+  left: 20px;
+  font-size: 34px;
+  animation-delay: 0.8s;
+}
+
+.star-three {
+  bottom: 30px;
+  right: 45px;
+  font-size: 33px;
+  animation-delay: 1.4s;
+}
+
+.sparkle-one {
+  top: 90px;
+  right: 30px;
+  font-size: 30px;
+  animation-delay: 0.5s;
+}
+
+.sparkle-two {
+  bottom: 75px;
+  left: 175px;
+  font-size: 26px;
+  animation-delay: 1s;
+}
+
+/* =========================================
+   ORBITS
+========================================= */
+
+.art-orbit,
+.right-orbit {
+  position: absolute;
+  border: 1px dashed rgba(125, 103, 194, 0.3);
+  border-radius: 50%;
+}
+
+.orbit-one {
+  width: 390px;
+  height: 280px;
+  left: 30px;
+  top: 80px;
+  transform: rotate(-25deg);
+  animation: orbitRotate 35s linear infinite;
+}
+
+.orbit-two {
+  width: 320px;
+  height: 370px;
+  left: 70px;
+  top: 30px;
+  transform: rotate(35deg);
+  animation: orbitRotate 45s linear infinite reverse;
+}
+
+.right-orbit-one {
+  width: 300px;
+  height: 230px;
+  left: 45px;
+  top: 95px;
+  transform: rotate(25deg);
+  border-color: rgba(130, 160, 220, 0.27);
+  animation: orbitRotate 40s linear infinite;
+}
+
+.right-orbit-two {
+  width: 250px;
+  height: 330px;
+  left: 65px;
+  top: 50px;
+  transform: rotate(-35deg);
+  border-color: rgba(160, 130, 220, 0.22);
+  animation: orbitRotate 48s linear infinite reverse;
+}
+
+/* =========================================
+   ORBIT DOTS
+========================================= */
+
+.art-orbit-dot,
+.right-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a38be0;
+  box-shadow:
+    0 0 9px rgba(130, 100, 210, 0.6),
+    0 0 20px rgba(130, 100, 210, 0.35);
+  animation: dotPulse 3s ease-in-out infinite;
+}
+
+.dot-one {
+  top: 90px;
+  left: 80px;
+}
+
+.dot-two {
+  top: 290px;
+  right: 35px;
+  background: #8db9dc;
+  animation-delay: 0.8s;
+}
+
+.dot-three {
+  bottom: 55px;
+  left: 115px;
+  background: #e6bd83;
+  animation-delay: 1.4s;
+}
+
+.right-dot-one {
+  top: 75px;
+  right: 45px;
+  background: #a58be0;
+}
+
+.right-dot-two {
+  bottom: 70px;
+  left: 45px;
+  background: #83c9d5;
+  animation-delay: 1.2s;
+}
+
+/* =========================================
+   RIGHT DECORATIONS
+========================================= */
+
+.right-star {
+  position: absolute;
+  color: #9c87d5;
+  text-shadow: 0 0 15px rgba(145, 120, 212, 0.55);
+  animation: starTwinkle 3.5s ease-in-out infinite;
+}
+
+.right-star-one {
+  top: 45px;
+  right: 45px;
+  font-size: 34px;
+}
+
+.right-star-two {
+  bottom: 65px;
+  right: 15px;
+  font-size: 30px;
+  animation-delay: 1s;
+}
+
+.right-star-three {
+  top: 250px;
+  left: 5px;
+  font-size: 24px;
+  animation-delay: 1.7s;
+}
+
+/* =========================================
+   AMBIENT STARS ACROSS THE PAGE
+========================================= */
+
+.ambient-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ambient-star {
+  position: absolute;
+  color: rgba(145, 120, 212, 0.75);
+  text-shadow: 0 0 12px rgba(145, 120, 212, 0.5);
+  animation: starTwinkle 3.5s ease-in-out infinite;
+}
+
+.ambient-1 { left: 32%; top: 12%; font-size: 17px; }
+.ambient-2 { left: 42%; top: 28%; font-size: 22px; animation-delay: 1s; }
+.ambient-3 { left: 55%; top: 13%; font-size: 15px; animation-delay: 0.5s; }
+.ambient-4 { left: 67%; top: 25%; font-size: 19px; animation-delay: 1.7s; }
+.ambient-5 { left: 76%; top: 13%; font-size: 24px; animation-delay: 0.8s; }
+.ambient-6 { left: 91%; top: 32%; font-size: 17px; animation-delay: 1.3s; }
+.ambient-7 { left: 36%; top: 78%; font-size: 21px; animation-delay: 1.5s; }
+.ambient-8 { left: 58%; top: 83%; font-size: 17px; animation-delay: 0.4s; }
+.ambient-9 { left: 72%; top: 72%; font-size: 20px; animation-delay: 1.9s; }
+.ambient-10 { left: 83%; top: 88%; font-size: 16px; animation-delay: 0.7s; }
+.ambient-11 { left: 96%; top: 65%; font-size: 22px; animation-delay: 1.2s; }
+.ambient-12 { left: 25%; top: 88%; font-size: 16px; animation-delay: 2s; }
+
+/* =========================================
+   ANIMATIONS
+========================================= */
+
+@keyframes bookFloatOne {
+  0%, 100% { translate: 0 0; rotate: -13deg; }
+  50% { translate: -5px -20px; rotate: -7deg; }
+}
+
+@keyframes bookFloatTwo {
+  0%, 100% { translate: 0 0; rotate: 12deg; }
+  50% { translate: 8px 17px; rotate: 17deg; }
+}
+
+@keyframes bookFloatThree {
+  0%, 100% { translate: 0 0; rotate: 9deg; }
+  50% { translate: -8px -13px; rotate: 2deg; }
+}
+
+@keyframes rightBookFloatOne {
+  0%, 100% { translate: 0 0; rotate: 13deg; }
+  50% { translate: 7px -17px; rotate: 7deg; }
+}
+
+@keyframes rightBookFloatTwo {
+  0%, 100% { translate: 0 0; rotate: -13deg; }
+  50% { translate: -8px 15px; rotate: -7deg; }
+}
+
+@keyframes rightBookFloatThree {
+  0%, 100% { translate: 0 0; rotate: 9deg; }
+  50% { translate: -6px -14px; rotate: 15deg; }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.35; scale: 0.8; }
+  50% { opacity: 1; scale: 1.25; }
+}
+
+@keyframes orbitRotate {
+  to { rotate: 360deg; }
+}
+
+@keyframes dotPulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.55; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1250px) {
+  .art-left-cluster {
+    left: -90px;
+    opacity: 0.75;
+  }
+
+  .art-right-cluster {
+    right: -100px;
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 900px) {
+  .art-left-cluster {
+    left: -180px;
+    opacity: 0.38;
+  }
+
+  .art-right-cluster {
+    right: -190px;
+    opacity: 0.38;
+  }
+
+  .ambient-stars {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 700px) {
+  .art-left-cluster {
+    left: -230px;
+    opacity: 0.2;
+  }
+
+  .art-right-cluster {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library-art *,
+  .library-art {
+    animation: none !important;
+  }
+}

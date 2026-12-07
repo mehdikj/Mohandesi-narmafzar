@@ -2,10 +2,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/mainlayout";
+import Home from "./pages/home.jsx";
+import Login from "./pages/login";
+import Register from "./pages/register";
+
 import "./App.css";
-import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
 
 function App() {
   return (
