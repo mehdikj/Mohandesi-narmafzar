@@ -68,9 +68,7 @@ function Header() {
             </>
           )}
 
-          <button className="mobile-menu-button" aria-label="باز کردن منو">
-            <Menu size={23} />
-          </button>
+          
 
         </div>
       </div>

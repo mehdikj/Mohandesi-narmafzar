@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
@@ -9,6 +9,7 @@ import LibraryAnimation from "../components/common/libraryanimation";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -36,7 +37,13 @@ function Login() {
 
     try {
       await login(formData);
-      navigate("/");
+
+      const destination = location.state?.from;
+      const returnPath = destination
+        ? `${destination.pathname}${destination.search || ""}${destination.hash || ""}`
+        : "/";
+
+      navigate(returnPath, { replace: true });
     } catch (err) {
       const responseData = err.response?.data;
 
@@ -100,7 +107,11 @@ function Login() {
                 type="button"
                 className="login-password-toggle"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "مخفی کردن رمز عبور" : "نمایش رمز عبور"}
+                aria-label={
+                  showPassword
+                    ? "مخفی کردن رمز عبور"
+                    : "نمایش رمز عبور"
+                }
               >
                 {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
