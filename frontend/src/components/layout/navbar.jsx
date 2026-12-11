@@ -6,11 +6,21 @@ import {
   Users,
   Layers,
   Bookmark,
+  BookPlus,
 } from "lucide-react";
+
+import { useAuth } from "../../context/AuthContext";
 
 import "./navbar.css";
 
 function Navbar() {
+  const { user, isAuthenticated } = useAuth();
+
+  const role = String(user?.role || "").toUpperCase();
+
+  const isLibrarian = role === "LIBRARIAN";
+  const isAdmin = role === "ADMIN";
+
   const navItems = [
     {
       title: "صفحه اصلی",
@@ -39,10 +49,22 @@ function Navbar() {
     },
   ];
 
+  const managementItems = [];
+
+  if (isAuthenticated && (isAdmin || isLibrarian)) {
+    managementItems.push({
+      title: "ثبت منبع جدید",
+      path: "/admin/resources/create",
+      icon: BookPlus,
+    });
+  }
+
+  const allItems = [...navItems, ...managementItems];
+
   return (
     <nav className="main-navbar">
       <div className="navbar-container">
-        {navItems.map((item) => {
+        {allItems.map((item) => {
           const Icon = item.icon;
 
           return (

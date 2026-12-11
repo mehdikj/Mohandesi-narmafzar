@@ -13,6 +13,7 @@ import Categories from "./pages/categories";
 import Authors from "./pages/authors";
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
+import ResourceCreate from "./pages/admin/resourcecreate";
 
 import "./App.css";
 
@@ -21,6 +22,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* صفحات عمومی */}
+
         <Route
           path="/"
           element={
@@ -66,7 +68,6 @@ function App() {
           }
         />
 
-        {/* علاقه‌مندی‌ها: نمایش پیام ورود برای کاربران خارج‌شده */}
         <Route
           path="/favorites"
           element={
@@ -76,7 +77,8 @@ function App() {
           }
         />
 
-        {/* پروفایل: فقط کاربران واردشده */}
+        {/* پروفایل کاربران واردشده */}
+
         <Route
           path="/profile"
           element={
@@ -88,7 +90,21 @@ function App() {
           }
         />
 
+        {/* مدیریت منابع: فقط مدیر کل و کتابدار */}
+
+        <Route
+          path="/admin/resources/create"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
+              <MainLayout>
+                <ResourceCreate />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
         {/* صفحات احراز هویت */}
+
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>
