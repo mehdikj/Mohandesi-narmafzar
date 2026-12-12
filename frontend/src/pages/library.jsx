@@ -103,6 +103,28 @@ function getResourceDescription(resource) {
   );
 }
 
+function ResourceCover({ resource }) {
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <div className="library-book-cover">
+      {resource.cover_url && !imageError ? (
+        <img
+          src={resource.cover_url}
+          alt={getResourceTitle(resource)}
+          onError={() => setImageError(true)}
+          loading="lazy"
+        />
+      ) : (
+        <>
+          <BookOpen size={42} />
+          <span>Digital Library</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Library() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -443,10 +465,7 @@ function Library() {
 
             const cardContent = (
               <>
-                <div className="library-book-cover">
-                  <BookOpen size={42} />
-                  <span>Digital Library</span>
-                </div>
+                <ResourceCover resource={resource} />
 
                 <div className="library-book-info">
                   <span className="library-book-category">

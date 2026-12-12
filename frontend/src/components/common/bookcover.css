@@ -1,0 +1,226 @@
+.book3d-stage {
+  --book-rotation: -16deg;
+
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 0.68;
+  margin: 0 auto;
+  perspective: 1400px;
+  isolation: isolate;
+  overflow: visible;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* بدنه ثابت کتاب */
+
+.book3d-pages {
+  position: absolute;
+  top: 1.5%;
+  right: 0;
+  bottom: 1.5%;
+  left: 4%;
+  z-index: 1;
+
+  overflow: hidden;
+  border-radius: 2px 6px 6px 2px;
+
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #ffffff 0px,
+      #ffffff 2px,
+      #e8e8e8 2.5px,
+      #ffffff 3px
+    );
+
+  box-shadow:
+    5px 5px 12px rgba(0, 0, 0, 0.09),
+    1px 0 2px rgba(0, 0, 0, 0.12);
+
+  transform: translateZ(-7px);
+}
+
+/* لبه‌های قابل مشاهده کاغذ */
+
+.book3d-page-edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 100%;
+
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #eeeeee 0px,
+      #ffffff 1px,
+      #dcdcdc 2px,
+      #ffffff 3px
+    );
+
+  border-left: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* جلد اصلی */
+
+.book3d-front {
+  position: absolute;
+  inset: 0 4% 0 0;
+  z-index: 2;
+
+  overflow: hidden;
+  border-radius: 3px 6px 6px 3px;
+
+  transform-origin: left center;
+  transform-style: preserve-3d;
+
+  transition:
+    transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+
+  box-shadow:
+    2px 3px 5px rgba(0, 0, 0, 0.12),
+    8px 12px 22px rgba(0, 0, 0, 0.12),
+    15px 20px 35px rgba(0, 0, 0, 0.07);
+
+  will-change: transform;
+}
+
+/* تصویر روی جلد */
+
+.book3d-front > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  user-select: none;
+  pointer-events: none;
+
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* عطف کتاب */
+
+.book3d-spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+
+  width: 7px;
+
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.25),
+    rgba(255, 255, 255, 0.18),
+    rgba(0, 0, 0, 0.08)
+  );
+
+  pointer-events: none;
+}
+
+/* بازتاب نور بسیار ظریف روی جلد */
+
+.book3d-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    transparent 24%,
+    transparent 75%,
+    rgba(0, 0, 0, 0.07) 100%
+  );
+
+  opacity: 0.45;
+  pointer-events: none;
+
+  transition: opacity 650ms ease;
+}
+
+/* حالت جایگزین در صورت نداشتن تصویر جلد */
+
+.book3d-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  color: #667eea;
+
+  background: linear-gradient(
+    145deg,
+    #f5f6ff,
+    #e8eafb
+  );
+
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* حرکت فقط روی جلد؛ کاغذها ثابت می‌مانند */
+
+.book3d-stage:hover .book3d-front,
+.book3d-stage:focus-visible .book3d-front {
+  transform:
+    rotateY(var(--book-rotation))
+    translateZ(8px);
+
+  box-shadow:
+    2px 3px 5px rgba(0, 0, 0, 0.12),
+    12px 16px 27px rgba(0, 0, 0, 0.17),
+    20px 25px 42px rgba(0, 0, 0, 0.09);
+}
+
+.book3d-stage:hover .book3d-surface,
+.book3d-stage:focus-visible .book3d-surface {
+  opacity: 0.8;
+}
+
+.book3d-stage:focus-visible {
+  outline: 2px solid rgba(102, 126, 234, 0.55);
+  outline-offset: 8px;
+  border-radius: 5px;
+}
+
+/* اندازه مناسب در نمایشگرهای کوچک */
+
+@media (max-width: 600px) {
+  .book3d-stage {
+    max-width: 220px;
+  }
+
+  .book3d-stage:hover .book3d-front,
+  .book3d-stage:focus-visible .book3d-front {
+    transform:
+      rotateY(-10deg)
+      translateZ(5px);
+  }
+}
+
+/* احترام به تنظیمات کاهش حرکت دستگاه */
+
+@media (prefers-reduced-motion: reduce) {
+  .book3d-front,
+  .book3d-surface {
+    transition: none;
+  }
+
+  .book3d-stage:hover .book3d-front,
+  .book3d-stage:focus-visible .book3d-front {
+    transform: none;
+  }
+}

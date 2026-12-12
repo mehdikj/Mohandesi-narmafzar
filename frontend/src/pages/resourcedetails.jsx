@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -86,6 +87,35 @@ function formatFileSize(bytes) {
   }
 
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function AnimatedBookCover({ src, alt }) {
+  const [imageError, setImageError] = useState(false);
+
+  return (
+    <div className="resource-details-cover">
+      <div className="resource-book">
+        <div className="resource-book-pages" aria-hidden="true">
+          <div className="resource-book-page-lines" />
+        </div>
+
+        <div className="resource-book-cover">
+          {src && !imageError ? (
+            <img
+              src={src}
+              alt={alt}
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="resource-details-cover-placeholder">
+              <BookOpen size={65} />
+              <span>Digital Library</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function ResourceDetails() {
@@ -259,16 +289,7 @@ function ResourceDetails() {
 
       <section className="resource-details-card">
         <div className="resource-details-main">
-          <div className="resource-details-cover">
-            {cover ? (
-              <img src={cover} alt={title} />
-            ) : (
-              <div className="resource-details-cover-placeholder">
-                <BookOpen size={65} />
-                <span>Digital Library</span>
-              </div>
-            )}
-          </div>
+          <AnimatedBookCover src={cover} alt={title} />
 
           <div className="resource-details-info">
             <span className="resource-details-eyebrow">
@@ -348,7 +369,11 @@ function ResourceDetails() {
 
                 return (
                   <div className="resource-download-item" key={file.id}>
-                    <div className={`resource-download-file-icon ${isPdf ? "pdf" : "epub"}`}>
+                    <div
+                      className={`resource-download-file-icon ${
+                        isPdf ? "pdf" : "epub"
+                      }`}
+                    >
                       <FileText size={25} />
                     </div>
 
@@ -358,7 +383,8 @@ function ResourceDetails() {
                       </strong>
 
                       <span>
-                        نسخه {file.version} · {formatFileSize(file.size_bytes)}
+                        نسخه {file.version} ·{" "}
+                        {formatFileSize(file.size_bytes)}
                       </span>
                     </div>
 
@@ -390,7 +416,9 @@ function ResourceDetails() {
           ) : (
             <div className="resource-download-empty">
               <File size={27} />
-              <span>در حال حاضر فایل فعالی برای دانلود این منبع وجود ندارد.</span>
+              <span>
+                در حال حاضر فایل فعالی برای دانلود این منبع وجود ندارد.
+              </span>
             </div>
           )}
 
