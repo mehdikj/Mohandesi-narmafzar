@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
@@ -14,10 +13,16 @@ import {
   AlertCircle,
   RefreshCw,
   Pencil,
+  Download,
+  File,
+  CheckCircle2,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { getResourceById } from "../services/resource";
+import {
+  getResourceById,
+  downloadResourceFile,
+} from "../services/resource";
 
 import "./resourcedetails.css";
 
@@ -73,6 +78,16 @@ function getCover(resource) {
   return "";
 }
 
+function formatFileSize(bytes) {
+  if (!bytes || bytes <= 0) return "نامشخص";
+
+  if (bytes < 1024 * 1024) {
+    return `${(bytes / 1024).toFixed(1)} KB`;
+  }
+
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 function ResourceDetails() {
   const { id } = useParams();
   const { user, isAuthenticated } = useAuth();
@@ -86,6 +101,9 @@ function ResourceDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [downloadingFileId, setDownloadingFileId] = useState(null);
+  const [downloadError, setDownloadError] = useState("");
+
   const fetchResource = async () => {
     setLoading(true);
     setError("");
@@ -96,8 +114,9 @@ function ResourceDetails() {
       setResource(response.data ?? response);
     } catch (err) {
       console.error("Resource details error:", err);
+
       setError(
-        "دریافت اطلاعات این منبع با مشکل مواجه شد. ممکن است منبع وجود نداشته باشد."
+        "دریافت اطلاعات این منبع با مشکل مواجه شد. ممکن است منبع وجود نداشته باشد یا دسترسی به آن مجاز نباشد."
       );
     } finally {
       setLoading(false);
@@ -107,6 +126,31 @@ function ResourceDetails() {
   useEffect(() => {
     fetchResource();
   }, [id]);
+
+  const handleDownload = async (file) => {
+    if (downloadingFileId !== null) return;
+
+    setDownloadingFileId(file.id);
+    setDownloadError("");
+
+    try {
+      await downloadResourceFile(file, resource.title);
+    } catch (err) {
+      console.error("Resource download error:", err);
+
+      setDownloadError(
+        err.response?.status === 404
+          ? "فایل موردنظر پیدا نشد یا دیگر فعال نیست."
+          : err.response?.status === 401
+            ? "برای دانلود این فایل باید وارد حساب کاربری شوید."
+            : err.response?.status === 403
+              ? "شما اجازه دانلود این فایل را ندارید."
+              : "دانلود فایل با مشکل مواجه شد. لطفاً دوباره تلاش کنید."
+      );
+    } finally {
+      setDownloadingFileId(null);
+    }
+  };
 
   if (loading) {
     return (
@@ -151,6 +195,10 @@ function ResourceDetails() {
   const author = getAuthors(resource);
   const description = getDescription(resource);
   const cover = getCover(resource);
+
+  const files = Array.isArray(resource.files)
+    ? resource.files.filter((file) => file.is_active)
+    : [];
 
   const details = [
     {
@@ -272,6 +320,89 @@ function ResourceDetails() {
             </div>
           </div>
         )}
+
+        <div className="resource-download-section">
+          <div className="resource-download-heading">
+            <div>
+              <h2>فایل‌های قابل دانلود</h2>
+              <p>نسخه دیجیتال این منبع را دریافت کنید.</p>
+            </div>
+
+            <div className="resource-download-heading-icon">
+              <Download size={21} />
+            </div>
+          </div>
+
+          {downloadError && (
+            <div className="resource-download-error" role="alert">
+              <AlertCircle size={18} />
+              <span>{downloadError}</span>
+            </div>
+          )}
+
+          {files.length > 0 ? (
+            <div className="resource-download-list">
+              {files.map((file) => {
+                const isPdf = file.file_type === "PDF";
+                const isDownloading = downloadingFileId === file.id;
+
+                return (
+                  <div className="resource-download-item" key={file.id}>
+                    <div className={`resource-download-file-icon ${isPdf ? "pdf" : "epub"}`}>
+                      <FileText size={25} />
+                    </div>
+
+                    <div className="resource-download-file-info">
+                      <strong>
+                        {isPdf ? "فایل PDF" : "فایل EPUB"}
+                      </strong>
+
+                      <span>
+                        نسخه {file.version} · {formatFileSize(file.size_bytes)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="resource-download-button"
+                      onClick={() => handleDownload(file)}
+                      disabled={downloadingFileId !== null}
+                    >
+                      {isDownloading ? (
+                        <>
+                          <RefreshCw
+                            size={17}
+                            className="resource-download-spin"
+                          />
+                          در حال دانلود
+                        </>
+                      ) : (
+                        <>
+                          <Download size={17} />
+                          دانلود
+                        </>
+                      )}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="resource-download-empty">
+              <File size={27} />
+              <span>در حال حاضر فایل فعالی برای دانلود این منبع وجود ندارد.</span>
+            </div>
+          )}
+
+          {files.length > 0 && (
+            <div className="resource-download-note">
+              <CheckCircle2 size={16} />
+              <span>
+                فایل‌ها از سرور کتابخانه دریافت می‌شوند.
+              </span>
+            </div>
+          )}
+        </div>
       </section>
     </div>
   );
