@@ -8,6 +8,8 @@ import {
   LoaderCircle,
   CheckCircle,
   AlertCircle,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 
 import {
@@ -83,17 +85,24 @@ function ResourceCreate() {
     }));
   };
 
-  const handleAuthorsChange = (event) => {
-    const selectedAuthors = Array.from(
-      event.target.selectedOptions,
-      (option) => option.value
-    );
+  const handleAuthorToggle = (authorId) => {
+    const id = String(authorId);
 
-    setForm((previous) => ({
-      ...previous,
-      author_ids: selectedAuthors,
-    }));
+    setForm((previous) => {
+      const isSelected = previous.author_ids.includes(id);
+
+      return {
+        ...previous,
+        author_ids: isSelected
+          ? previous.author_ids.filter((item) => item !== id)
+          : [...previous.author_ids, id],
+      };
+    });
   };
+
+  const selectedAuthors = authors.filter((author) =>
+    form.author_ids.includes(String(author.id))
+  );
 
   const handleFileChange = (event) => {
     setForm((previous) => ({
@@ -218,19 +227,140 @@ function ResourceCreate() {
 
             <div className="resource-form-field">
               <label>نویسندگان</label>
-              <select
-                multiple
-                value={form.author_ids}
-                onChange={handleAuthorsChange}
-                className="authors-multi-select"
+
+              <details
+                style={{
+                  position: "relative",
+                  width: "100%",
+                }}
               >
-                {authors.map((author) => (
-                  <option key={author.id} value={author.id}>
-                    {author.name}
-                  </option>
-                ))}
-              </select>
-              <small>برای انتخاب چند نویسنده، کلید Ctrl را نگه دار.</small>
+                <summary
+                  style={{
+                    minHeight: "58px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: "15px",
+                    border: "1px solid #dedee8",
+                    borderRadius: "14px",
+                    background: "#fbfaff",
+                    color: "#29263b",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                    cursor: "pointer",
+                    listStyle: "none",
+                    fontSize: "14px",
+                  }}
+                >
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {selectedAuthors.length > 0
+                      ? selectedAuthors.map((author) => author.name).join("، ")
+                      : "انتخاب نویسندگان"}
+                  </span>
+
+                  <ChevronDown size={18} />
+                </summary>
+
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 7px)",
+                    right: 0,
+                    left: 0,
+                    zIndex: 20,
+                    background: "#ffffff",
+                    border: "1px solid #dedee8",
+                    borderRadius: "12px",
+                    boxShadow: "0 10px 30px rgba(30, 25, 70, 0.12)",
+                    padding: "8px",
+                    maxHeight: "230px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {authors.length === 0 ? (
+                    <p
+                      style={{
+                        padding: "12px",
+                        margin: 0,
+                        color: "#888",
+                        fontSize: "13px",
+                      }}
+                    >
+                      هنوز نویسنده‌ای ثبت نشده است.
+                    </p>
+                  ) : (
+                    authors.map((author) => {
+                      const isSelected = form.author_ids.includes(
+                        String(author.id)
+                      );
+
+                      return (
+                        <label
+                          key={author.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "10px",
+                            padding: "11px 10px",
+                            borderRadius: "8px",
+                            cursor: "pointer",
+                            background: isSelected
+                              ? "#f0efff"
+                              : "transparent",
+                            color: "#29263b",
+                            fontSize: "14px",
+                          }}
+                        >
+                          <span>{author.name}</span>
+
+                          <span
+                            style={{
+                              width: "19px",
+                              height: "19px",
+                              flexShrink: 0,
+                              borderRadius: "5px",
+                              border: isSelected
+                                ? "1px solid #667eea"
+                                : "1px solid #c9c9d5",
+                              background: isSelected
+                                ? "#667eea"
+                                : "#ffffff",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            {isSelected && (
+                              <Check size={14} color="#ffffff" />
+                            )}
+                          </span>
+
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => handleAuthorToggle(author.id)}
+                            style={{ display: "none" }}
+                          />
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+              </details>
+
+              <small>
+                برای انتخاب چند نویسنده، کافی است روی نام آن‌ها کلیک کنی.
+              </small>
             </div>
 
             <div className="resource-form-field">

@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Search,
   BookOpen,
@@ -69,6 +69,27 @@ function getResourceAuthor(resource) {
   return author ? getName(author) : "نویسنده نامشخص";
 }
 
+function getResourceAuthorIds(resource) {
+  const authorValue = resource.authors ?? resource.author;
+
+  if (!authorValue) return [];
+
+  const authorList = Array.isArray(authorValue)
+    ? authorValue
+    : [authorValue];
+
+  return authorList
+    .map((author) => {
+      if (typeof author === "object" && author !== null) {
+        return author.id ?? author.pk;
+      }
+
+      return author;
+    })
+    .filter((id) => id !== undefined && id !== null)
+    .map(String);
+}
+
 function getResourceCategory(resource) {
   return getName(resource.category);
 }
@@ -84,6 +105,10 @@ function getResourceDescription(resource) {
 
 function Library() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedCategory = searchParams.get("category") || "all";
+  const selectedAuthor = searchParams.get("author") || "all";
 
   const [resources, setResources] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -94,7 +119,6 @@ function Library() {
   const [favoriteError, setFavoriteError] = useState("");
 
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -215,17 +239,49 @@ function Library() {
         description.includes(searchValue);
 
       const resourceCategoryId =
-        typeof resource.category === "object"
-          ? String(resource.category?.id ?? resource.category?.pk ?? "")
+        typeof resource.category === "object" && resource.category !== null
+          ? String(resource.category.id ?? resource.category.pk ?? "")
           : String(resource.category ?? "");
 
       const matchesCategory =
         selectedCategory === "all" ||
         resourceCategoryId === selectedCategory;
 
-      return matchesSearch && matchesCategory;
+      const resourceAuthorIds = getResourceAuthorIds(resource);
+
+      const matchesAuthor =
+        selectedAuthor === "all" ||
+        resourceAuthorIds.includes(selectedAuthor);
+
+      return matchesSearch && matchesCategory && matchesAuthor;
     });
-  }, [resources, search, selectedCategory]);
+  }, [resources, search, selectedCategory, selectedAuthor]);
+
+  const handleCategoryChange = (event) => {
+    const params = new URLSearchParams(searchParams);
+    const value = event.target.value;
+
+    if (value === "all") {
+      params.delete("category");
+    } else {
+      params.set("category", value);
+    }
+
+    setSearchParams(params);
+  };
+
+  const handleAuthorChange = (event) => {
+    const params = new URLSearchParams(searchParams);
+    const value = event.target.value;
+
+    if (value === "all") {
+      params.delete("author");
+    } else {
+      params.set("author", value);
+    }
+
+    setSearchParams(params);
+  };
 
   return (
     <div className="library-page" dir="rtl">
@@ -289,7 +345,7 @@ function Library() {
         <select
           className="library-category-select"
           value={selectedCategory}
-          onChange={(event) => setSelectedCategory(event.target.value)}
+          onChange={handleCategoryChange}
         >
           <option value="all">تمام دسته‌بندی‌ها</option>
 
@@ -301,6 +357,24 @@ function Library() {
               {getName(category)}
             </option>
           ))}
+        </select>
+
+        <select
+          className="library-category-select"
+          value={selectedAuthor}
+          onChange={handleAuthorChange}
+        >
+          <option value="all">تمام نویسندگان</option>
+
+          {authors.map((author) => {
+            const authorId = author.id ?? author.pk;
+
+            return (
+              <option key={authorId} value={String(authorId)}>
+                {getName(author)}
+              </option>
+            );
+          })}
         </select>
 
         <button
@@ -352,12 +426,13 @@ function Library() {
         <div className="library-state library-empty">
           <Search size={42} />
           <h3>نتیجه‌ای پیدا نشد</h3>
-          <p>عبارت جست‌وجو یا دسته‌بندی انتخاب‌شده را تغییر بده.</p>
+          <p>عبارت جست‌وجو یا فیلترهای انتخاب‌شده را تغییر بده.</p>
         </div>
       ) : (
         <div className="library-grid">
           {filteredResources.map((resource, index) => {
             const resourceId = resource.id ?? resource.pk;
+
             const isFavorite =
               resourceId !== undefined &&
               resourceId !== null &&
@@ -406,7 +481,7 @@ function Library() {
                 onClick={(event) =>
                   handleFavoriteToggle(event, resourceId)
                 }
-                disabled={isProcessing || !resourceId}
+                disabled={isProcessing || resourceId == null}
                 title={
                   isFavorite
                     ? "حذف از علاقه‌مندی‌ها"

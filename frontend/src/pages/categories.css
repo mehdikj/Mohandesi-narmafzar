@@ -321,3 +321,208 @@
     animation-duration: 2s;
   }
 }
+
+
+
+.categories-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.categories-add-button,
+.categories-submit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.categories-add-button:hover,
+.categories-submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.25);
+}
+
+.categories-create-form {
+  margin-bottom: 28px;
+  padding: 25px;
+  border: 1px solid var(--border-color, #e8e8ef);
+  border-radius: 20px;
+  background: var(--card-background, #fff);
+}
+
+.categories-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.categories-form-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.11);
+}
+
+.categories-form-heading h3 {
+  margin: 0 0 5px;
+  font-size: 16px;
+  font-weight: 850;
+}
+
+.categories-form-heading p {
+  margin: 0;
+  color: var(--text-secondary, #858595);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.categories-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.categories-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.categories-form-field label {
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.categories-form-field input,
+.categories-form-field select {
+  width: 100%;
+  min-width: 0;
+  height: 47px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color, #e2e3eb);
+  border-radius: 11px;
+  outline: none;
+  color: var(--text-primary, #20243a);
+  background: var(--input-background, var(--card-background, #fff));
+  font-family: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.categories-form-field input:focus,
+.categories-form-field select:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+}
+
+.categories-form-field input:disabled,
+.categories-form-field select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.categories-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.categories-cancel-button {
+  padding: 12px 18px;
+  border: 1px solid var(--border-color, #e2e3eb);
+  border-radius: 11px;
+  color: var(--text-secondary, #777);
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.categories-submit-button:disabled,
+.categories-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.categories-form-message {
+  margin-top: 13px;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.categories-form-message.error {
+  color: #dc4545;
+}
+
+.categories-success-message {
+  margin-bottom: 22px;
+  padding: 13px 16px;
+  border: 1px solid rgba(38, 166, 91, 0.2);
+  border-radius: 12px;
+  color: #21864c;
+  background: rgba(38, 166, 91, 0.08);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .categories-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    margin-right: 65px;
+  }
+
+  .categories-count {
+    margin-right: 0;
+  }
+
+  .categories-create-form {
+    padding: 19px;
+  }
+
+  .categories-form-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 15px;
+  }
+
+  .categories-add-button {
+    padding: 11px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categories-add-button,
+  .categories-submit-button {
+    transition: none;
+  }
+
+  .categories-add-button:hover,
+  .categories-submit-button:hover {
+    transform: none;
+  }
+}

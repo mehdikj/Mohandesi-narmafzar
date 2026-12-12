@@ -8,15 +8,31 @@ import {
   RefreshCw,
   BookOpen,
   Feather,
+  Plus,
+  X,
+  Save,
 } from "lucide-react";
 
-import { getAuthors } from "../services/resource";
+import { useAuth } from "../context/AuthContext";
+import { getAuthors, createAuthor } from "../services/resource";
 import "./authors.css";
 
 function Authors() {
+  const { user, isAuthenticated } = useAuth();
+
+  const role = String(user?.role || "").toUpperCase();
+  const canManageAuthors =
+    isAuthenticated && ["ADMIN", "LIBRARIAN"].includes(role);
+
   const [authors, setAuthors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showForm, setShowForm] = useState(false);
+  const [authorName, setAuthorName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const fetchAuthors = async () => {
     try {
@@ -61,6 +77,52 @@ function Authors() {
     );
   };
 
+  const handleCreateAuthor = async (event) => {
+    event.preventDefault();
+
+    const trimmedName = authorName.trim();
+
+    if (!trimmedName) {
+      setSubmitError("لطفاً نام نویسنده را وارد کنید.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setSubmitError("");
+      setSuccessMessage("");
+
+      const createdAuthor = await createAuthor(trimmedName);
+
+      setAuthors((previousAuthors) => [
+        ...previousAuthors,
+        createdAuthor,
+      ]);
+
+      setAuthorName("");
+      setShowForm(false);
+      setSuccessMessage("نویسنده با موفقیت ثبت شد.");
+    } catch (err) {
+      console.error("Create author error:", err);
+
+      const responseData = err.response?.data;
+
+      const message =
+        responseData?.name?.[0] ||
+        responseData?.detail ||
+        responseData?.message ||
+        "ثبت نویسنده با مشکل مواجه شد. لطفاً دوباره تلاش کنید.";
+
+      setSubmitError(
+        typeof message === "string"
+          ? message
+          : "اطلاعات واردشده معتبر نیست."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="authors-page" dir="rtl">
       <div className="authors-header">
@@ -83,13 +145,101 @@ function Authors() {
           </div>
         </div>
 
-        {!loading && !error && (
-          <div className="authors-count">
-            <Feather size={18} />
-            <span>{authors.length} نویسنده</span>
-          </div>
-        )}
+        <div className="authors-header-actions">
+          {!loading && !error && (
+            <div className="authors-count">
+              <Feather size={18} />
+              <span>{authors.length} نویسنده</span>
+            </div>
+          )}
+
+          {canManageAuthors && (
+            <button
+              type="button"
+              className="authors-add-button"
+              onClick={() => {
+                setShowForm((previous) => !previous);
+                setSubmitError("");
+                setSuccessMessage("");
+              }}
+            >
+              {showForm ? <X size={18} /> : <Plus size={18} />}
+              <span>
+                {showForm ? "بستن فرم" : "افزودن نویسنده"}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {canManageAuthors && showForm && (
+        <form
+          className="authors-create-form"
+          onSubmit={handleCreateAuthor}
+        >
+          <div className="authors-form-heading">
+            <div className="authors-form-icon">
+              <UserRound size={21} />
+            </div>
+
+            <div>
+              <h3>ثبت نویسنده جدید</h3>
+              <p>اطلاعات نویسنده را وارد کنید.</p>
+            </div>
+          </div>
+
+          <div className="authors-form-field">
+            <label htmlFor="author-name">نام نویسنده</label>
+
+            <input
+              id="author-name"
+              type="text"
+              value={authorName}
+              onChange={(event) => setAuthorName(event.target.value)}
+              placeholder="مثلاً صادق هدایت"
+              maxLength={150}
+              required
+              disabled={submitting}
+            />
+          </div>
+
+          {submitError && (
+            <div className="authors-form-message error">
+              {submitError}
+            </div>
+          )}
+
+          <div className="authors-form-footer">
+            <button
+              type="button"
+              className="authors-cancel-button"
+              onClick={() => {
+                setShowForm(false);
+                setAuthorName("");
+                setSubmitError("");
+              }}
+              disabled={submitting}
+            >
+              انصراف
+            </button>
+
+            <button
+              type="submit"
+              className="authors-submit-button"
+              disabled={submitting}
+            >
+              <Save size={17} />
+              {submitting ? "در حال ثبت..." : "ثبت نویسنده"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {successMessage && (
+        <div className="authors-success-message">
+          {successMessage}
+        </div>
+      )}
 
       {loading && (
         <div className="authors-state">
@@ -164,10 +314,14 @@ function Authors() {
                 <p>{getAuthorDescription(author)}</p>
 
                 <Link
-                  to="/resources"
+                  to={
+                    id != null
+                      ? `/resources?author=${encodeURIComponent(id)}`
+                      : "/resources"
+                  }
                   className="author-card-link"
                 >
-                  مشاهده کتابخانه
+                  مشاهده کتاب‌های این نویسنده
                   <ArrowLeft size={17} />
                 </Link>
               </article>

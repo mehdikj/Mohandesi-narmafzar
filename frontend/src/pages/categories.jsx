@@ -7,15 +7,32 @@ import {
   ArrowLeft,
   RefreshCw,
   Layers3,
+  Plus,
+  X,
+  Save,
 } from "lucide-react";
 
-import { getCategories } from "../services/resource";
+import { useAuth } from "../context/AuthContext";
+import { getCategories, createCategory } from "../services/resource";
 import "./categories.css";
 
 function Categories() {
+  const { user, isAuthenticated } = useAuth();
+
+  const role = String(user?.role || "").toUpperCase();
+  const canManageCategories =
+    isAuthenticated && ["ADMIN", "LIBRARIAN"].includes(role);
+
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showForm, setShowForm] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
+  const [parentId, setParentId] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   const fetchCategories = async () => {
     try {
@@ -58,6 +75,57 @@ function Categories() {
     );
   };
 
+  const handleCreateCategory = async (event) => {
+    event.preventDefault();
+
+    const trimmedName = categoryName.trim();
+
+    if (!trimmedName) {
+      setSubmitError("لطفاً نام دسته‌بندی را وارد کنید.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setSubmitError("");
+      setSuccessMessage("");
+
+      const createdCategory = await createCategory(
+        trimmedName,
+        parentId
+      );
+
+      setCategories((previousCategories) => [
+        ...previousCategories,
+        createdCategory,
+      ]);
+
+      setCategoryName("");
+      setParentId("");
+      setShowForm(false);
+      setSuccessMessage("دسته‌بندی با موفقیت ثبت شد.");
+    } catch (err) {
+      console.error("Create category error:", err);
+
+      const responseData = err.response?.data;
+
+      const message =
+        responseData?.name?.[0] ||
+        responseData?.parent?.[0] ||
+        responseData?.detail ||
+        responseData?.message ||
+        "ثبت دسته‌بندی با مشکل مواجه شد. لطفاً دوباره تلاش کنید.";
+
+      setSubmitError(
+        typeof message === "string"
+          ? message
+          : "اطلاعات واردشده معتبر نیست."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="categories-page" dir="rtl">
       <div className="categories-header">
@@ -80,13 +148,135 @@ function Categories() {
           </div>
         </div>
 
-        {!loading && !error && (
-          <div className="categories-count">
-            <Layers3 size={18} />
-            <span>{categories.length} دسته‌بندی</span>
-          </div>
-        )}
+        <div className="categories-header-actions">
+          {!loading && !error && (
+            <div className="categories-count">
+              <Layers3 size={18} />
+              <span>{categories.length} دسته‌بندی</span>
+            </div>
+          )}
+
+          {canManageCategories && (
+            <button
+              type="button"
+              className="categories-add-button"
+              onClick={() => {
+                setShowForm((previous) => !previous);
+                setSubmitError("");
+                setSuccessMessage("");
+              }}
+            >
+              {showForm ? <X size={18} /> : <Plus size={18} />}
+              <span>
+                {showForm ? "بستن فرم" : "افزودن دسته‌بندی"}
+              </span>
+            </button>
+          )}
+        </div>
       </div>
+
+      {canManageCategories && showForm && (
+        <form
+          className="categories-create-form"
+          onSubmit={handleCreateCategory}
+        >
+          <div className="categories-form-heading">
+            <div className="categories-form-icon">
+              <Tags size={21} />
+            </div>
+
+            <div>
+              <h3>ثبت دسته‌بندی جدید</h3>
+              <p>
+                نام دسته‌بندی و در صورت نیاز دسته‌بندی والد را مشخص کنید.
+              </p>
+            </div>
+          </div>
+
+          <div className="categories-form-fields">
+            <div className="categories-form-field">
+              <label htmlFor="category-name">
+                نام دسته‌بندی
+              </label>
+
+              <input
+                id="category-name"
+                type="text"
+                value={categoryName}
+                onChange={(event) =>
+                  setCategoryName(event.target.value)
+                }
+                placeholder="مثلاً علوم کامپیوتر"
+                maxLength={150}
+                required
+                disabled={submitting}
+              />
+            </div>
+
+            <div className="categories-form-field">
+              <label htmlFor="category-parent">
+                دسته‌بندی والد
+              </label>
+
+              <select
+                id="category-parent"
+                value={parentId}
+                onChange={(event) => setParentId(event.target.value)}
+                disabled={submitting}
+              >
+                <option value="">بدون والد (دسته‌بندی اصلی)</option>
+
+                {categories.map((category) => {
+                  const id = category.id ?? category.pk;
+
+                  return (
+                    <option key={id} value={id}>
+                      {getCategoryName(category)}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          </div>
+
+          {submitError && (
+            <div className="categories-form-message error">
+              {submitError}
+            </div>
+          )}
+
+          <div className="categories-form-footer">
+            <button
+              type="button"
+              className="categories-cancel-button"
+              onClick={() => {
+                setShowForm(false);
+                setCategoryName("");
+                setParentId("");
+                setSubmitError("");
+              }}
+              disabled={submitting}
+            >
+              انصراف
+            </button>
+
+            <button
+              type="submit"
+              className="categories-submit-button"
+              disabled={submitting}
+            >
+              <Save size={17} />
+              {submitting ? "در حال ثبت..." : "ثبت دسته‌بندی"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {successMessage && (
+        <div className="categories-success-message">
+          {successMessage}
+        </div>
+      )}
 
       {loading && (
         <div className="categories-state">
@@ -160,7 +350,11 @@ function Categories() {
                 <p>{getCategoryDescription(category)}</p>
 
                 <Link
-                  to="/resources"
+                  to={
+                    id != null
+                      ? `/resources?category=${encodeURIComponent(id)}`
+                      : "/resources"
+                  }
                   className="category-card-link"
                 >
                   مشاهده کتابخانه

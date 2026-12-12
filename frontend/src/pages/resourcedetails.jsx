@@ -13,8 +13,10 @@ import {
   FileText,
   AlertCircle,
   RefreshCw,
+  Pencil,
 } from "lucide-react";
 
+import { useAuth } from "../context/AuthContext";
 import { getResourceById } from "../services/resource";
 
 import "./resourcedetails.css";
@@ -56,12 +58,14 @@ function getDescription(resource) {
 
 function getCover(resource) {
   const cover =
+    resource.cover_url ||
     resource.cover_image ||
     resource.cover ||
     resource.thumbnail ||
     resource.image;
 
   if (typeof cover === "string") return cover;
+
   if (cover && typeof cover === "object") {
     return cover.url || cover.image || "";
   }
@@ -71,6 +75,12 @@ function getCover(resource) {
 
 function ResourceDetails() {
   const { id } = useParams();
+  const { user, isAuthenticated } = useAuth();
+
+  const role = String(user?.role || "").toUpperCase();
+
+  const canEdit =
+    isAuthenticated && ["ADMIN", "LIBRARIAN"].includes(role);
 
   const [resource, setResource] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -173,14 +183,31 @@ function ResourceDetails() {
       value: resource.page_count || resource.pages,
       icon: BookOpen,
     },
-  ].filter((item) => item.value !== undefined && item.value !== null && item.value !== "");
+  ].filter(
+    (item) =>
+      item.value !== undefined &&
+      item.value !== null &&
+      item.value !== ""
+  );
 
   return (
     <div className="resource-details-page" dir="rtl">
-      <Link to="/resources" className="resource-back-link">
-        <ArrowRight size={18} />
-        بازگشت به منابع کتابخانه
-      </Link>
+      <div className="resource-details-toolbar">
+        <Link to="/resources" className="resource-back-link">
+          <ArrowRight size={18} />
+          بازگشت به منابع کتابخانه
+        </Link>
+
+        {canEdit && (
+          <Link
+            to={`/admin/resources/${id}/edit`}
+            className="resource-edit-button"
+          >
+            <Pencil size={17} />
+            ویرایش منبع
+          </Link>
+        )}
+      </div>
 
       <section className="resource-details-card">
         <div className="resource-details-main">

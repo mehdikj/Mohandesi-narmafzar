@@ -14,6 +14,7 @@ import Authors from "./pages/authors";
 import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ResourceCreate from "./pages/admin/resourcecreate";
+import ResourceEdit from "./pages/admin/resourceedit";
 
 import "./App.css";
 
@@ -98,6 +99,17 @@ function App() {
             <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
               <MainLayout>
                 <ResourceCreate />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/resources/:id/edit"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
+              <MainLayout>
+                <ResourceEdit />
               </MainLayout>
             </ProtectedRoute>
           }
