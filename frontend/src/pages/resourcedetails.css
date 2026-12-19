@@ -1,0 +1,854 @@
+
+.resource-details-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 550px;
+  color: var(--text-primary, #20243a);
+  box-sizing: border-box;
+}
+
+.resource-details-page *,
+.resource-details-page *::before,
+.resource-details-page *::after {
+  box-sizing: border-box;
+}
+
+/* نوار بالای صفحه */
+
+.resource-details-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.resource-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #667eea;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: gap 0.2s ease;
+}
+
+.resource-back-link:hover {
+  gap: 14px;
+}
+
+.resource-edit-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.resource-edit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(102, 126, 234, 0.22);
+}
+
+/* کارت اصلی معرفی کتاب */
+
+.resource-details-card {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-color, #eeeaf0);
+  border-radius: 28px;
+  background: var(--card-bg, #fff);
+  box-shadow: 0 12px 35px rgba(75, 55, 130, 0.07);
+}
+
+.resource-details-main {
+  display: grid;
+  grid-template-columns: minmax(230px, 310px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 75px);
+  min-width: 0;
+  padding: 48px clamp(25px, 5vw, 65px);
+  background:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(255, 255, 255, 0.65),
+      transparent 35%
+    ),
+    linear-gradient(
+      125deg,
+      #f1efff,
+      #eae8ff 55%,
+      #e5e0fa
+    );
+}
+
+/* صحنه سه‌بعدی کتاب */
+
+.resource-details-cover {
+  position: relative;
+  width: 100%;
+  max-width: 265px;
+  height: 390px;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1200px;
+  overflow: visible;
+  background: transparent;
+}
+
+/* کل کتاب؛ تمام اجزا با هم حرکت می‌کنند */
+
+.resource-book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg) rotateZ(0deg);
+  transform-origin: center center;
+  transition:
+    transform 650ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    filter 650ms cubic-bezier(0.2, 0.75, 0.25, 1);
+  filter: drop-shadow(10px 15px 13px rgba(55, 35, 90, 0.17));
+  will-change: transform;
+}
+
+/* صفحات کتاب در پشت جلد */
+
+.resource-book-pages {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  right: -9px;
+  bottom: 5px;
+  left: 7px;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #ffffff 0,
+      #ffffff 2px,
+      #e9e6e1 2px,
+      #e9e6e1 3px
+    );
+  box-shadow:
+    2px 2px 4px rgba(0, 0, 0, 0.08),
+    5px 4px 8px rgba(0, 0, 0, 0.06);
+  transform: translateZ(-5px);
+}
+
+.resource-book-page-lines {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  bottom: 0;
+  width: 3px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #d8d4cd 0,
+    #d8d4cd 1px,
+    #fff 1px,
+    #fff 3px
+  );
+  opacity: 0.8;
+}
+
+/* جلد جلویی کتاب */
+
+.resource-book-cover {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px 7px 7px 3px;
+  background: #f0f1fa;
+  transform: translateZ(5px);
+  box-shadow:
+    0 12px 25px rgba(20, 25, 40, 0.13),
+    0 3px 7px rgba(20, 25, 40, 0.08);
+}
+
+.resource-book-cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 11px;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.24),
+    rgba(255, 255, 255, 0.13),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.resource-book-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.resource-details-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: white;
+  background:
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(255, 255, 255, 0.2),
+      transparent 35%
+    ),
+    linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.resource-details-cover-placeholder span {
+  font-size: 11px;
+  letter-spacing: 2px;
+  opacity: 0.85;
+}
+
+/* انیمیشن هاور در دسکتاپ */
+
+@media (hover: hover) and (pointer: fine) {
+  .resource-book:hover {
+    transform:
+      rotateY(-9deg)
+      rotateZ(-0.5deg)
+      translateX(-3px);
+    filter: drop-shadow(14px 19px 15px rgba(55, 35, 90, 0.22));
+  }
+}
+
+/* اطلاعات کتاب */
+
+.resource-details-info {
+  min-width: 0;
+  padding: 12px 0;
+  text-align: right;
+}
+
+.resource-details-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 15px;
+  color: #7652a8;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.resource-details-info h1 {
+  margin: 0 0 22px;
+  color: #29213e;
+  font-size: clamp(25px, 3vw, 37px);
+  font-weight: 900;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.resource-details-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 32px;
+}
+
+.resource-details-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 10px 15px;
+  border: 1px solid rgba(118, 82, 168, 0.13);
+  border-radius: 13px;
+  color: #7652a8;
+  background: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.resource-details-description {
+  max-width: 720px;
+  margin-top: 20px;
+}
+
+.resource-details-description h2,
+.resource-extra-details h2 {
+  margin: 0 0 13px;
+  color: var(--text-primary, #20243a);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.resource-details-description p {
+  margin: 0;
+  color: #77718b;
+  font-size: 14px;
+  line-height: 2.2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* مشخصات منبع */
+
+.resource-extra-details {
+  min-width: 0;
+  padding: 30px clamp(20px, 4vw, 45px);
+  border-top: 1px solid var(--border-color, #eeeaf0);
+  background: var(--card-bg, #fff);
+}
+
+.resource-extra-details h2 {
+  margin-bottom: 20px;
+}
+
+.resource-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-width: 0;
+}
+
+.resource-extra-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-color, #e9eaf2);
+  border-radius: 15px;
+  background: var(--input-bg, #fafbff);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.resource-extra-item:hover {
+  transform: translateY(-3px);
+  border-color: rgba(102, 126, 234, 0.35);
+}
+
+.resource-extra-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: #7652a8;
+  background: rgba(118, 82, 168, 0.11);
+}
+
+.resource-extra-item > div:last-child {
+  min-width: 0;
+}
+
+.resource-extra-item span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary, #777);
+  font-size: 11px;
+}
+
+.resource-extra-item strong {
+  display: block;
+  color: var(--text-primary, #20243a);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* بخش دانلود */
+
+.resource-download-section {
+  min-width: 0;
+  padding: 30px clamp(20px, 4vw, 45px) 35px;
+  border-top: 1px solid var(--border-color, #e9eaf2);
+  background: var(--card-bg, #fff);
+}
+
+.resource-download-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.resource-download-heading h2 {
+  margin: 0 0 7px;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.resource-download-heading p {
+  margin: 0;
+  color: var(--text-secondary, #777);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.resource-download-heading-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  color: #7652a8;
+  background: rgba(118, 82, 168, 0.11);
+}
+
+.resource-download-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.resource-download-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px;
+  border: 1px solid var(--border-color, #e9eaf2);
+  border-radius: 15px;
+  background: var(--input-bg, #fafbff);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.resource-download-item:hover {
+  border-color: rgba(102, 126, 234, 0.4);
+  transform: translateY(-2px);
+}
+
+.resource-download-file-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.resource-download-file-icon.pdf {
+  color: #dc5555;
+  background: rgba(220, 85, 85, 0.1);
+}
+
+.resource-download-file-icon.epub {
+  color: #7652a8;
+  background: rgba(118, 82, 168, 0.11);
+}
+
+.resource-download-file-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource-download-file-info strong,
+.resource-download-file-info span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.resource-download-file-info strong {
+  margin-bottom: 6px;
+  color: var(--text-primary, #20243a);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.resource-download-file-info span {
+  color: var(--text-secondary, #777);
+  font-size: 11px;
+}
+
+.resource-download-button {
+  min-height: 41px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 17px;
+  border: none;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.resource-download-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.resource-download-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.resource-download-spin {
+  animation: resource-details-spin 0.9s linear infinite;
+}
+
+.resource-download-empty {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border: 1px dashed var(--border-color, #dfe1eb);
+  border-radius: 13px;
+  color: var(--text-secondary, #777);
+  background: var(--input-bg, #fafbff);
+  font-size: 12px;
+  line-height: 1.9;
+  text-align: center;
+}
+
+.resource-download-empty svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.resource-download-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 15px;
+  color: #23845b;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.resource-download-note svg {
+  flex-shrink: 0;
+}
+
+.resource-download-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 15px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  color: #c43d3d;
+  background: rgba(224, 82, 82, 0.09);
+  font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.resource-download-error svg {
+  flex-shrink: 0;
+}
+
+/* وضعیت بارگذاری و خطا */
+
+.resource-details-state {
+  min-height: 350px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 30px;
+  border: 1px dashed var(--border-color, #dfe1eb);
+  border-radius: 20px;
+  color: var(--text-secondary, #777);
+  text-align: center;
+  background: var(--card-bg, #fff);
+}
+
+.resource-details-state p {
+  max-width: 100%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.resource-details-error > svg {
+  color: #e05252;
+}
+
+.resource-details-error h2 {
+  margin: 5px 0 0;
+  color: var(--text-primary, #20243a);
+  font-size: 19px;
+}
+
+.resource-details-error button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.resource-details-loader {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(102, 126, 234, 0.15);
+  border-top-color: #667eea;
+  border-radius: 50%;
+  animation: resource-details-spin 0.8s linear infinite;
+}
+
+@keyframes resource-details-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* انیمیشن ورود کتاب در موبایل */
+
+@keyframes mobile-book-intro {
+  0% {
+    transform: rotateY(0deg) rotateZ(0deg);
+  }
+
+  35% {
+    transform: rotateY(-11deg) rotateZ(-0.7deg) translateX(-4px);
+    filter: drop-shadow(14px 19px 15px rgba(55, 35, 90, 0.22));
+  }
+
+  65% {
+    transform: rotateY(-11deg) rotateZ(-0.7deg) translateX(-4px);
+    filter: drop-shadow(14px 19px 15px rgba(55, 35, 90, 0.22));
+  }
+
+  100% {
+    transform: rotateY(0deg) rotateZ(0deg);
+    filter: drop-shadow(10px 15px 13px rgba(55, 35, 90, 0.17));
+  }
+}
+
+/* تبلت */
+
+@media (max-width: 900px) {
+  .resource-details-main {
+    grid-template-columns: minmax(190px, 245px) minmax(0, 1fr);
+    gap: 30px;
+    padding: 35px 28px;
+  }
+
+  .resource-details-cover {
+    max-width: 225px;
+    height: 340px;
+  }
+
+  .resource-details-info h1 {
+    font-size: 27px;
+  }
+
+  .resource-extra-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* موبایل */
+
+@media (max-width: 650px) {
+  .resource-details-toolbar {
+    align-items: flex-start;
+  }
+
+  .resource-details-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 28px 20px 32px;
+  }
+
+  .resource-details-cover {
+    width: 220px;
+    height: 325px;
+    max-width: 75%;
+  }
+
+  .resource-details-info {
+    padding: 0;
+  }
+
+  .resource-details-info h1 {
+    margin-bottom: 17px;
+    font-size: 24px;
+    line-height: 1.8;
+  }
+
+  .resource-details-eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .resource-details-tags {
+    margin-bottom: 22px;
+  }
+
+  .resource-details-description {
+    margin-top: 15px;
+  }
+
+  .resource-details-description h2,
+  .resource-extra-details h2,
+  .resource-download-heading h2 {
+    font-size: 16px;
+  }
+
+  .resource-details-description p {
+    font-size: 13px;
+  }
+
+  .resource-extra-details,
+  .resource-download-section {
+    padding: 24px 18px;
+  }
+
+  .resource-extra-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .resource-download-item {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .resource-download-file-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .resource-download-button {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+}
+
+/* فعال‌سازی انیمیشن در دستگاه‌های لمسی */
+
+@media (max-width: 650px) and (hover: none) and (pointer: coarse) {
+  .resource-book {
+    animation: mobile-book-intro 2.2s ease-in-out 0.5s 1 both;
+  }
+
+  .resource-book:active {
+    transform: rotateY(-11deg) rotateZ(-0.7deg) translateX(-4px);
+    filter: drop-shadow(14px 19px 15px rgba(55, 35, 90, 0.22));
+  }
+}
+
+/* گوشی‌های کوچک */
+
+@media (max-width: 380px) {
+  .resource-details-main {
+    padding: 23px 14px 27px;
+  }
+
+  .resource-details-cover {
+    width: 195px;
+    height: 290px;
+  }
+
+  .resource-details-info h1 {
+    font-size: 21px;
+  }
+
+  .resource-details-tags span {
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .resource-extra-details,
+  .resource-download-section {
+    padding: 20px 14px;
+  }
+
+  .resource-download-item {
+    flex-wrap: wrap;
+  }
+
+  .resource-download-file-info {
+    flex: 1 1 calc(100% - 60px);
+  }
+
+  .resource-download-button {
+    width: 100%;
+  }
+}
+
+/* دسترس‌پذیری و کاهش حرکت */
+
+.resource-back-link:focus-visible,
+.resource-edit-button:focus-visible,
+.resource-download-button:focus-visible,
+.resource-details-error button:focus-visible {
+  outline: 3px solid #667eea;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resource-book,
+  .resource-extra-item,
+  .resource-download-item,
+  .resource-download-button,
+  .resource-back-link,
+  .resource-edit-button {
+    transition: none;
+  }
+
+  .resource-book {
+    animation: none !important;
+  }
+
+  .resource-details-loader,
+  .resource-download-spin {
+    animation-duration: 2s;
+  }
+
+  .resource-book:hover,
+  .resource-extra-item:hover,
+  .resource-download-item:hover {
+    transform: none;
+  }
+}

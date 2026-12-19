@@ -1,0 +1,90 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap");
+
+:root {
+  font-family: "Vazirmatn", sans-serif;
+  color: #292d3e;
+  background: #f7f8fc;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --primary: #667eea;
+  --primary-dark: #5366d8;
+  --secondary: #764ba2;
+
+  --text-primary: #292d3e;
+  --text-secondary: #85899b;
+
+  --background: #f7f8fc;
+  --surface: #ffffff;
+  --border: #e9eaf0;
+
+  --success: #16a34a;
+  --danger: #dc2626;
+
+  --shadow-sm: 0 2px 8px rgba(30, 35, 90, 0.05);
+  --shadow-md: 0 8px 24px rgba(30, 35, 90, 0.08);
+
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Vazirmatn", sans-serif;
+  background: var(--background);
+  color: var(--text-primary);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-top: 0;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: rgba(102, 126, 234, 0.2);
+  color: var(--text-primary);
+}
