@@ -89,6 +89,7 @@ function ResourceEdit() {
   const [authors, setAuthors] = useState([]);
   const [categories, setCategories] = useState([]);
   const [currentFiles, setCurrentFiles] = useState([]);
+  const [updatedAt, setUpdatedAt] = useState(null);
 
   const [authorsOpen, setAuthorsOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -125,6 +126,7 @@ function ResourceEdit() {
         setCurrentFiles(
           Array.isArray(resource.files) ? resource.files : []
         );
+        setUpdatedAt(resource.updated_at ?? null);
 
         setForm({
           title: resource.title ?? "",
@@ -248,9 +250,13 @@ function ResourceEdit() {
         cover_url: form.cover_url,
         keywords: form.keywords,
         description: form.description,
-        status: form.status,
         access_policy: form.access_policy,
+        expected_updated_at: updatedAt,
       };
+
+      if (!updatedAt) {
+        throw new Error("زمان آخرین به‌روزرسانی منبع دریافت نشده است. صفحه را دوباره بارگذاری کن.");
+      }
 
       await updateResource(id, resourceData);
 
@@ -566,18 +572,19 @@ function ResourceEdit() {
 
           <div className="resource-edit-grid">
             <div className="resource-edit-field">
-              <label htmlFor="edit-status">وضعیت انتشار</label>
-              <select
-                id="edit-status"
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-                disabled={submitting}
-              >
-                <option value="DRAFT">پیش‌نویس</option>
-                <option value="PUBLISHED">منتشر شده</option>
-                <option value="ARCHIVED">بایگانی شده</option>
-              </select>
+              <label>وضعیت انتشار</label>
+              <input
+                value={
+                  form.status === "PUBLISHED"
+                    ? "منتشر شده"
+                    : form.status === "ARCHIVED"
+                      ? "بایگانی شده"
+                      : "پیش‌نویس"
+                }
+                readOnly
+                disabled
+              />
+              <small>تغییر وضعیت از طریق عملیات انتشار یا بایگانی انجام می‌شود.</small>
             </div>
 
             <div className="resource-edit-field">

@@ -1,8 +1,8 @@
 
 import api from "./api";
 
-export const getResources = async () => {
-  const response = await api.get("/resources/");
+export const getResources = async (params = {}) => {
+  const response = await api.get("/resources/", { params });
   return response.data;
 };
 
@@ -37,52 +37,168 @@ export const createAuthor = async (name) => {
   return response.data;
 };
 
-export const createResource = async (resourceData) => {
+const appendFormValue = (formData, key, value) => {
+  if (value === null || value === undefined || value === "") return;
+
+  if (key === "file") {
+    if (value instanceof File) {
+      formData.append(key, value);
+    }
+    return;
+  }
+
+  if (Array.isArray(value)) {
+    value.forEach((item) => {
+      if (item !== null && item !== undefined && item !== "") {
+        formData.append(key, String(item));
+      }
+    });
+    return;
+  }
+
+  formData.append(key, String(value));
+};
+
+const toResourceFormData = (resourceData) => {
   const formData = new FormData();
 
   Object.entries(resourceData).forEach(([key, value]) => {
-    if (key === "author_ids") {
-      const authorIds = Array.isArray(value) ? value : [value];
-
-      authorIds.forEach((id) => {
-        if (id !== null && id !== undefined && id !== "") {
-          formData.append("author_ids", String(id));
-        }
-      });
-
+    if (
+      key === "status" ||
+      key === "files" ||
+      key === "updated_at"
+    ) {
       return;
     }
 
-    if (key === "file") {
-      if (value instanceof File) {
-        formData.append("file", value);
-      }
-      return;
-    }
-
-    if (Array.isArray(value)) {
-      value.forEach((item) => {
-        formData.append(key, item);
-      });
-    } else if (value !== null && value !== undefined && value !== "") {
-      formData.append(key, value);
-    }
+    appendFormValue(formData, key, value);
   });
 
-  const response = await api.post("/resources/", formData);
+  return formData;
+};
+
+export const createResource = async (resourceData) => {
+  const payload = { ...resourceData };
+
+  delete payload.status;
+  delete payload.expected_updated_at;
+  delete payload.updated_at;
+
+  const response = await api.post(
+    "/resources/",
+    toResourceFormData(payload)
+  );
 
   return response.data;
 };
 
 export const updateResource = async (id, resourceData) => {
-  const response = await api.patch(`/resources/${id}/`, resourceData);
+  const payload = { ...resourceData };
+
+  if (!payload.expected_updated_at) {
+    throw new Error(
+      "برای ذخیره تغییرات، زمان آخرین به‌روزرسانی منبع لازم است."
+    );
+  }
+
+  delete payload.status;
+  delete payload.files;
+  delete payload.updated_at;
+
+  const hasNewFile = payload.file instanceof File;
+
+  const response = hasNewFile
+    ? await api.patch(
+        `/resources/${id}/`,
+        toResourceFormData(payload)
+      )
+    : await api.patch(`/resources/${id}/`, payload);
+
+  return response.data;
+};
+
+export const publishResource = async (id, expectedUpdatedAt) => {
+  if (!expectedUpdatedAt) {
+    throw new Error(
+      "زمان آخرین به‌روزرسانی منبع در دسترس نیست."
+    );
+  }
+
+  const response = await api.post(
+    `/resources/${id}/publish/`,
+    {
+      expected_updated_at: expectedUpdatedAt,
+    }
+  );
+
+  return response.data;
+};
+
+export const archiveResource = async (id, expectedUpdatedAt) => {
+  if (!expectedUpdatedAt) {
+    throw new Error(
+      "زمان آخرین به‌روزرسانی منبع در دسترس نیست."
+    );
+  }
+
+  const response = await api.post(
+    `/resources/${id}/archive/`,
+    {
+      expected_updated_at: expectedUpdatedAt,
+    }
+  );
+
+  return response.data;
+};
+
+export const deleteResource = async (id) => {
+  const response = await api.delete(`/resources/${id}/`);
+  return response.data;
+};
+
+export const bulkCreateResources = async (items = []) => {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error(
+      "حداقل یک منبع برای ثبت گروهی لازم است."
+    );
+  }
+
+  const formData = new FormData();
+
+  const serializedItems = items.map((item, index) => {
+    const payload = { ...item };
+    const uploadedFile = payload.file;
+
+    delete payload.file;
+    delete payload.status;
+    delete payload.updated_at;
+    delete payload.expected_updated_at;
+
+    if (uploadedFile instanceof File) {
+      const fileKey = `resource_file_${index}`;
+      payload.file_key = fileKey;
+      formData.append(fileKey, uploadedFile);
+    }
+
+    return payload;
+  });
+
+  formData.append("items", JSON.stringify(serializedItems));
+
+  const response = await api.post(
+    "/resources/bulk/",
+    formData
+  );
+
   return response.data;
 };
 
 const getFilenameFromHeader = (contentDisposition) => {
   if (!contentDisposition) return "";
 
-  const encodedMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const encodedMatch = contentDisposition.match(
+    /filename\*=UTF-8''([^;]+)/i
+  );
 
   if (encodedMatch?.[1]) {
     try {
@@ -92,17 +208,23 @@ const getFilenameFromHeader = (contentDisposition) => {
     }
   }
 
-  const normalMatch = contentDisposition.match(/filename="?([^";]+)"?/i);
+  const normalMatch = contentDisposition.match(
+    /filename="?([^";]+)"?/i
+  );
 
   return normalMatch?.[1]?.trim() || "";
 };
 
-export const downloadResourceFile = async (file, resourceTitle = "resource") => {
+export const downloadResourceFile = async (
+  file,
+  resourceTitle = "resource"
+) => {
   if (!file?.download_url) {
-    throw new Error("آدرس دانلود این فایل در دسترس نیست.");
+    throw new Error(
+      "آدرس دانلود این فایل در دسترس نیست."
+    );
   }
 
-  // تبدیل آدرس مطلق بک‌اند به مسیر نسبی برای استفاده از Vite Proxy
   const downloadPath = new URL(
     file.download_url,
     window.location.origin
@@ -127,9 +249,12 @@ export const downloadResourceFile = async (file, resourceTitle = "resource") => 
     response.headers["content-disposition"]
   );
 
-  const extension = file.file_type === "PDF" ? ".pdf" : ".epub";
+  const extension =
+    file.file_type === "PDF" ? ".pdf" : ".epub";
 
-  const fallbackFilename = `${resourceTitle || "resource"}${extension}`;
+  const fallbackFilename =
+    `${resourceTitle || "resource"}${extension}`;
+
   const filename = filenameFromHeader || fallbackFilename;
 
   const downloadUrl = window.URL.createObjectURL(blob);
@@ -142,7 +267,7 @@ export const downloadResourceFile = async (file, resourceTitle = "resource") => 
   link.click();
   link.remove();
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     window.URL.revokeObjectURL(downloadUrl);
   }, 1000);
 };

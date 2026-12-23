@@ -1,4 +1,3 @@
-
 import { NavLink } from "react-router-dom";
 import {
   Home,
@@ -7,6 +6,7 @@ import {
   Layers,
   Bookmark,
   BookPlus,
+  Files,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -17,46 +17,32 @@ function Navbar() {
   const { user, isAuthenticated } = useAuth();
 
   const role = String(user?.role || "").toUpperCase();
-
   const isLibrarian = role === "LIBRARIAN";
   const isAdmin = role === "ADMIN";
 
   const navItems = [
-    {
-      title: "صفحه اصلی",
-      path: "/",
-      icon: Home,
-    },
-    {
-      title: "منابع کتابخانه",
-      path: "/resources",
-      icon: BookOpen,
-    },
-    {
-      title: "دسته‌بندی‌ها",
-      path: "/categories",
-      icon: Layers,
-    },
-    {
-      title: "نویسندگان",
-      path: "/authors",
-      icon: Users,
-    },
-    {
-      title: "علاقه‌مندی‌ها",
-      path: "/favorites",
-      icon: Bookmark,
-    },
+    { title: "صفحه اصلی", path: "/", icon: Home },
+    { title: "منابع کتابخانه", path: "/resources", icon: BookOpen },
+    { title: "دسته‌بندی‌ها", path: "/categories", icon: Layers },
+    { title: "نویسندگان", path: "/authors", icon: Users },
+    { title: "علاقه‌مندی‌ها", path: "/favorites", icon: Bookmark },
   ];
 
   const managementItems = [];
 
   if (isAuthenticated && (isAdmin || isLibrarian)) {
-    managementItems.push({
-      title: "ثبت منبع جدید",
-      path: "/admin/resources/create",
-      icon: BookPlus,
-    });
+    managementItems.push(
+      {
+        title: "ثبت منبع جدید",
+        path: "/admin/resources/create",
+        icon: BookPlus,
+      },
+      {
+        title: "ثبت گروهی منابع",
+        path: "/admin/resources/bulk",
+        icon: Files,
+      }
+    );
   }
 
   const allItems = [...navItems, ...managementItems];

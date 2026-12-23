@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/mainlayout";
@@ -15,6 +14,7 @@ import Favorites from "./pages/favorites";
 import Profile from "./pages/profile";
 import ResourceCreate from "./pages/admin/resourcecreate";
 import ResourceEdit from "./pages/admin/resourceedit";
+import ResourceBulk from "./pages/admin/resourcebulk";
 
 import "./App.css";
 
@@ -22,8 +22,6 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* صفحات عمومی */}
-
         <Route
           path="/"
           element={
@@ -78,8 +76,6 @@ function App() {
           }
         />
 
-        {/* پروفایل کاربران واردشده */}
-
         <Route
           path="/profile"
           element={
@@ -91,14 +87,23 @@ function App() {
           }
         />
 
-        {/* مدیریت منابع: فقط مدیر کل و کتابدار */}
-
         <Route
           path="/admin/resources/create"
           element={
             <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
               <MainLayout>
                 <ResourceCreate />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/resources/bulk"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
+              <MainLayout>
+                <ResourceBulk />
               </MainLayout>
             </ProtectedRoute>
           }
@@ -114,8 +119,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* صفحات احراز هویت */}
 
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />

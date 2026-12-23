@@ -42,7 +42,6 @@ function ResourceCreate() {
     description: "",
     isbn: "",
     cover_url: "",
-    status: "DRAFT",
     access_policy: "PUBLIC",
     file: null,
   });
@@ -480,17 +479,24 @@ function ResourceCreate() {
           <h2>تنظیمات انتشار و دسترسی</h2>
 
           <div className="resource-form-grid">
-            <div className="resource-form-field">
-              <label>وضعیت انتشار</label>
-              <select
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-              >
-                <option value="DRAFT">پیش‌نویس</option>
-                <option value="PUBLISHED">منتشر شده</option>
-                <option value="ARCHIVED">بایگانی شده</option>
-              </select>
+            <div
+              className="resource-form-field full-width"
+              style={{
+                padding: "14px 16px",
+                borderRadius: "12px",
+                background: "#f3f1ff",
+                border: "1px solid #ded9ff",
+                color: "#51469a",
+                lineHeight: 1.9,
+              }}
+            >
+              <label style={{ color: "#51469a", fontWeight: 700 }}>
+                وضعیت انتشار
+              </label>
+              <span>
+                منبع پس از ثبت به‌صورت پیش‌نویس ذخیره می‌شود. انتشار یا
+                بایگانی آن بعداً از طریق عملیات مدیریت منبع انجام خواهد شد.
+              </span>
             </div>
 
             <div className="resource-form-field">
