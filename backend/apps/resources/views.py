@@ -3,7 +3,7 @@ import logging
 from pathlib import Path
 
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, StreamingHttpResponse
 from drf_spectacular.utils import extend_schema, inline_serializer, OpenApiParameter
 from drf_spectacular.types import OpenApiTypes
 from rest_framework import generics, permissions, serializers, status
@@ -336,6 +336,8 @@ class ResourceFileDownloadView(APIView):
                 "application/octet-stream",
             ),
         )
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
 
         ResourceActivity.objects.create(
             resource=resource,
@@ -346,6 +348,129 @@ class ResourceFileDownloadView(APIView):
 
         return response
 
+
+class ResourceFileReadView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(
+        responses={
+            200: OpenApiTypes.BINARY,
+            206: OpenApiTypes.BINARY,
+            416: OpenApiTypes.OBJECT,
+        },
+        description="Read an accessible resource file inline with single-range support.",
+    )
+    def get(self, request, resource_id, file_id):
+        resource = Resource.objects.filter(pk=resource_id).first()
+        if resource is None:
+            raise Http404
+
+        if not can_access_resource(
+            request.user,
+            resource,
+            AccessGrant.Operation.READ,
+        ):
+            raise Http404
+
+        resource_file = ResourceFile.objects.filter(
+            pk=file_id,
+            resource=resource,
+            is_active=True,
+        ).first()
+        if resource_file is None:
+            raise Http404
+
+        try:
+            file_size = resource_file.file.size
+            file_handle = resource_file.file.open("rb")
+        except (OSError, ValueError):
+            raise Http404
+
+        range_header = request.headers.get("Range")
+        start = 0
+        end = file_size - 1
+        response_status = 200
+
+        if range_header and range_header.startswith("bytes=") and "," not in range_header:
+            try:
+                range_value = range_header[6:].strip()
+                first, last = range_value.split("-", 1)
+
+                if not first:
+                    suffix_length = int(last)
+                    if suffix_length <= 0 or file_size == 0:
+                        raise ValueError
+                    start = max(file_size - suffix_length, 0)
+                else:
+                    start = int(first)
+                    end = int(last) if last else file_size - 1
+
+                if start < 0 or start >= file_size or end < start:
+                    raise ValueError
+
+                end = min(end, file_size - 1)
+                response_status = 206
+            except (ValueError, TypeError):
+                file_handle.close()
+                response = StreamingHttpResponse(status=416)
+                response["Content-Range"] = f"bytes */{file_size}"
+                response["Accept-Ranges"] = "bytes"
+                response["Cache-Control"] = "private, no-store"
+                response["X-Content-Type-Options"] = "nosniff"
+                return response
+
+        if response_status == 200:
+            start = 0
+            end = file_size - 1
+
+        content_length = max(end - start + 1, 0)
+
+        content_types = {
+            ResourceFile.FileType.PDF: "application/pdf",
+            ResourceFile.FileType.EPUB: "application/epub+zip",
+        }
+
+        def file_chunks():
+            remaining = content_length
+            try:
+                file_handle.seek(start)
+                while remaining > 0:
+                    chunk = file_handle.read(min(64 * 1024, remaining))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+                    yield chunk
+            finally:
+                file_handle.close()
+
+        response = StreamingHttpResponse(
+            file_chunks(),
+            status=response_status,
+            content_type=content_types.get(
+                resource_file.file_type,
+                "application/octet-stream",
+            ),
+        )
+        response._resource_closers.append(file_handle.close)
+        response["Content-Disposition"] = "inline"
+        response["Content-Length"] = str(content_length)
+        response["Accept-Ranges"] = "bytes"
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+
+        if response_status == 206:
+            response["Content-Range"] = (
+                f"bytes {start}-{end}/{file_size}"
+            )
+
+        ResourceActivity.objects.create(
+            resource=resource,
+            resource_title=resource.title,
+            event_type=ResourceActivity.EventType.READ,
+            user=request.user if request.user.is_authenticated else None,
+        )
+
+        return response
 
 class TaxonomyAuditMixin:
     @staticmethod

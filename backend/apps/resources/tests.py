@@ -53,6 +53,7 @@ from apps.resources.validators import (
 User = get_user_model()
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class ResourceAccessTests(TestCase):
     def setUp(self):
         self.client = APIClient()
@@ -119,6 +120,8 @@ class ResourceAccessTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
         activity = ResourceActivity.objects.get(
             event_type=ResourceActivity.EventType.DOWNLOAD
         )
@@ -165,6 +168,123 @@ class ResourceAccessTests(TestCase):
         self.assertEqual(activity.resource, self.resource)
         self.assertEqual(activity.user, self.user)
 
+
+    def test_user_without_read_permission_gets_404(self):
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(
+            f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            ResourceActivity.objects.filter(
+                event_type=ResourceActivity.EventType.READ
+            ).count(),
+            0,
+        )
+
+    def test_user_with_read_grant_can_read_inline(self):
+        AccessGrant.objects.create(
+            user=self.user,
+            resource=self.resource,
+            operation=AccessGrant.Operation.READ,
+            created_by=self.admin,
+        )
+
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(
+            f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("inline", response["Content-Disposition"])
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(response["Cache-Control"], "private, no-store")
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+        activity = ResourceActivity.objects.get(
+            event_type=ResourceActivity.EventType.READ
+        )
+        self.assertEqual(activity.resource, self.resource)
+        self.assertEqual(activity.user, self.user)
+
+    def test_read_supports_single_byte_range(self):
+        AccessGrant.objects.create(user=self.user, resource=self.resource, operation=AccessGrant.Operation.READ, created_by=self.admin)
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get(f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/", HTTP_RANGE="bytes=0-3")
+        body = b"".join(response.streaming_content)
+        self.assertEqual(response.status_code, 206)
+        self.assertEqual(body, b"test")
+        self.assertEqual(response["Content-Range"], "bytes 0-3/17")
+        self.assertEqual(response["Content-Length"], "4")
+        self.assertEqual(response["Accept-Ranges"], "bytes")
+
+    def test_read_supports_suffix_range(self):
+        AccessGrant.objects.create(user=self.user, resource=self.resource, operation=AccessGrant.Operation.READ, created_by=self.admin)
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get(f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/", HTTP_RANGE="bytes=-4")
+        body = b"".join(response.streaming_content)
+        self.assertEqual(response.status_code, 206)
+        self.assertEqual(body, b"tent")
+        self.assertEqual(response["Content-Range"], "bytes 13-16/17")
+
+    def test_read_unsatisfiable_range_returns_416(self):
+        AccessGrant.objects.create(user=self.user, resource=self.resource, operation=AccessGrant.Operation.READ, created_by=self.admin)
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get(f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/", HTTP_RANGE="bytes=99-100")
+        self.assertEqual(response.status_code, 416)
+        self.assertEqual(response["Content-Range"], "bytes */17")
+
+    def test_read_ignores_multiple_ranges(self):
+        AccessGrant.objects.create(user=self.user, resource=self.resource, operation=AccessGrant.Operation.READ, created_by=self.admin)
+        self.client.force_authenticate(user=self.user)
+        response = self.client.get(f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/", HTTP_RANGE="bytes=0-2,4-5")
+        body = b"".join(response.streaming_content)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(body, b"test file content")
+    def test_read_permission_does_not_allow_download(self):
+        AccessGrant.objects.create(
+            user=self.user,
+            resource=self.resource,
+            operation=AccessGrant.Operation.READ,
+            created_by=self.admin,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(
+            f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/download/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            ResourceActivity.objects.filter(
+                event_type=ResourceActivity.EventType.DOWNLOAD
+            ).count(),
+            0,
+        )
+
+    def test_download_permission_does_not_allow_read(self):
+        AccessGrant.objects.create(
+            user=self.user,
+            resource=self.resource,
+            operation=AccessGrant.Operation.DOWNLOAD,
+            created_by=self.admin,
+        )
+        self.client.force_authenticate(user=self.user)
+
+        response = self.client.get(
+            f"/api/v1/resources/{self.resource.id}/files/{self.resource_file.id}/read/"
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            ResourceActivity.objects.filter(
+                event_type=ResourceActivity.EventType.READ
+            ).count(),
+            0,
+        )
 
     def test_resource_update_with_current_version_succeeds(self):
         self.client.force_authenticate(user=self.admin)
