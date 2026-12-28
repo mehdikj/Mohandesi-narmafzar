@@ -199,6 +199,96 @@
   line-height: 2;
 }
 
+.resource-edit-file.active {
+  border-color: rgba(102, 126, 234, 0.45);
+}
+
+.resource-edit-file-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.resource-edit-file-date {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.resource-edit-active-badge {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #168653 !important;
+  background: rgba(22, 134, 83, 0.1);
+  font-size: 10px !important;
+  font-weight: 800;
+}
+
+.resource-edit-version-upload {
+  min-height: 145px;
+  margin-top: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed rgba(102, 126, 234, 0.48);
+  border-radius: 14px;
+  color: var(--primary, #667eea);
+  background: rgba(102, 126, 234, 0.045);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.resource-edit-version-upload:hover {
+  border-color: var(--primary, #667eea);
+  background: rgba(102, 126, 234, 0.09);
+}
+
+.resource-edit-version-upload strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+
+.resource-edit-version-upload span {
+  color: var(--text-secondary, #777);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.resource-edit-version-upload input {
+  display: none;
+}
+
+.resource-edit-remove-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-color, #e1e3ed);
+  border-radius: 9px;
+  color: var(--text-secondary, #777);
+  background: transparent;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.resource-edit-remove-file:hover:not(:disabled) {
+  color: #c0394b;
+  border-color: rgba(192, 57, 75, 0.3);
+  background: rgba(192, 57, 75, 0.06);
+}
+
+.resource-edit-remove-file:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .resource-edit-no-file {
   color: var(--text-secondary, #777);
   font-size: 13px;

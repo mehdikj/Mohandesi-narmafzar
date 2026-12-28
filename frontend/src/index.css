@@ -1,34 +1,85 @@
-
 @import url("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap");
 
-:root {
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
   font-family: "Vazirmatn", sans-serif;
-  color: #292d3e;
-  background: #f7f8fc;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 
   --primary: #667eea;
   --primary-dark: #5366d8;
   --secondary: #764ba2;
 
   --text-primary: #292d3e;
-  --text-secondary: #85899b;
+  --text-secondary: #72788e;
 
   --background: #f7f8fc;
   --surface: #ffffff;
-  --border: #e9eaf0;
+  --surface-hover: #f1f2f8;
+  --surface-raised: #ffffff;
 
-  --success: #16a34a;
-  --danger: #dc2626;
+  --border: #e4e6ef;
+  --input-bg: #f8f9fc;
+
+  /* Compatibility aliases used by existing page styles. */
+  --card-bg: var(--surface);
+  --card-background: var(--surface);
+  --border-color: var(--border);
+  --input-background: var(--input-bg);
+  --page-bg: var(--background);
+  --text-color: var(--text-primary);
+  --muted-color: var(--text-secondary);
+
+  --success: #168653;
+  --danger: #c93646;
+  --warning: #98621a;
+
+  --success-bg: #eaf8f0;
+  --danger-bg: #fff0f1;
+  --warning-bg: #fff5e6;
 
   --shadow-sm: 0 2px 8px rgba(30, 35, 90, 0.05);
   --shadow-md: 0 8px 24px rgba(30, 35, 90, 0.08);
 
   font-synthesis: none;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #a0aaff;
+  --primary-dark: #8d9aff;
+  --secondary: #bd96eb;
+
+  /* Brighter text colors improve readability on dark surfaces. */
+  --text-primary: #f2f4fc;
+  --text-secondary: #c1c6d8;
+
+  --background: #11131e;
+  --surface: #1b1f2e;
+  --surface-hover: #282d40;
+  --surface-raised: #22283a;
+
+  --border: #394057;
+  --input-bg: #242a3d;
+
+  --card-bg: var(--surface);
+  --card-background: var(--surface);
+  --border-color: var(--border);
+  --input-background: var(--input-bg);
+  --page-bg: var(--background);
+  --text-color: var(--text-primary);
+  --muted-color: var(--text-secondary);
+
+  --success: #75e1ae;
+  --danger: #ff929b;
+  --warning: #f0c078;
+
+  --success-bg: #173a30;
+  --danger-bg: #40252f;
+  --warning-bg: #403321;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.3);
 }
 
 * {
@@ -38,6 +89,7 @@
 html {
   direction: rtl;
   scroll-behavior: smooth;
+  background: var(--background);
 }
 
 body {
@@ -47,6 +99,7 @@ body {
   font-family: "Vazirmatn", sans-serif;
   background: var(--background);
   color: var(--text-primary);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 button,
@@ -58,6 +111,23 @@ select {
 
 button {
   cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  color: var(--text-primary);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+select option {
+  color: var(--text-primary);
+  background: var(--surface);
 }
 
 a {
@@ -85,6 +155,6 @@ img {
 }
 
 ::selection {
-  background: rgba(102, 126, 234, 0.2);
+  background: rgba(102, 126, 234, 0.25);
   color: var(--text-primary);
 }

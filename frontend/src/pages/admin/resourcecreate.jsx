@@ -17,6 +17,12 @@ import {
   getCategories,
   createResource,
 } from "../../services/resource";
+import {
+  formatResourceFileSize,
+  MAX_RESOURCE_FILE_SIZE_MB,
+  RESOURCE_FILE_ACCEPT,
+  validateResourceFile,
+} from "../../utils/resourceFiles";
 
 import "./resourcecreate.css";
 
@@ -30,6 +36,7 @@ function ResourceCreate() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [fileError, setFileError] = useState("");
 
   const [form, setForm] = useState({
     title: "",
@@ -104,10 +111,19 @@ function ResourceCreate() {
   );
 
   const handleFileChange = (event) => {
+    const selectedFile = event.target.files?.[0] || null;
+    const validationMessage = validateResourceFile(selectedFile);
+
+    setFileError(validationMessage);
+    setError("");
     setForm((previous) => ({
       ...previous,
-      file: event.target.files[0] || null,
+      file: validationMessage ? null : selectedFile,
     }));
+
+    // Keep the selected File in React state and reset the native input so the
+    // same file can be selected again after a validation mistake.
+    event.target.value = "";
   };
 
   const handleSubmit = async (event) => {
@@ -116,8 +132,10 @@ function ResourceCreate() {
     setError("");
     setSuccess("");
 
-    if (!form.file) {
-      setError("انتخاب فایل PDF یا EPUB الزامی است.");
+    const selectedFileError = validateResourceFile(form.file);
+    if (selectedFileError) {
+      setFileError(selectedFileError);
+      setError(selectedFileError);
       return;
     }
 
@@ -137,7 +155,11 @@ function ResourceCreate() {
 
       const result = await createResource(resourceData);
 
-      setSuccess("منبع با موفقیت ثبت شد.");
+      setSuccess(
+        result?.status === "DRAFT" || !result?.status
+          ? "منبع با موفقیت به‌صورت پیش‌نویس ثبت شد."
+          : "منبع با موفقیت ثبت شد."
+      );
 
       if (result.id) {
         setTimeout(() => {
@@ -227,40 +249,9 @@ function ResourceCreate() {
             <div className="resource-form-field">
               <label>نویسندگان</label>
 
-              <details
-                style={{
-                  position: "relative",
-                  width: "100%",
-                }}
-              >
-                <summary
-                  style={{
-                    minHeight: "58px",
-                    width: "100%",
-                    boxSizing: "border-box",
-                    padding: "15px",
-                    border: "1px solid #dedee8",
-                    borderRadius: "14px",
-                    background: "#fbfaff",
-                    color: "#29263b",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    gap: "12px",
-                    cursor: "pointer",
-                    listStyle: "none",
-                    fontSize: "14px",
-                  }}
-                >
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
+              <details className="author-picker">
+                <summary className="author-picker-trigger">
+                  <span>
                     {selectedAuthors.length > 0
                       ? selectedAuthors.map((author) => author.name).join("، ")
                       : "انتخاب نویسندگان"}
@@ -269,31 +260,9 @@ function ResourceCreate() {
                   <ChevronDown size={18} />
                 </summary>
 
-                <div
-                  style={{
-                    position: "absolute",
-                    top: "calc(100% + 7px)",
-                    right: 0,
-                    left: 0,
-                    zIndex: 20,
-                    background: "#ffffff",
-                    border: "1px solid #dedee8",
-                    borderRadius: "12px",
-                    boxShadow: "0 10px 30px rgba(30, 25, 70, 0.12)",
-                    padding: "8px",
-                    maxHeight: "230px",
-                    overflowY: "auto",
-                  }}
-                >
+                <div className="author-picker-dropdown">
                   {authors.length === 0 ? (
-                    <p
-                      style={{
-                        padding: "12px",
-                        margin: 0,
-                        color: "#888",
-                        fontSize: "13px",
-                      }}
-                    >
+                    <p className="author-picker-empty">
                       هنوز نویسنده‌ای ثبت نشده است.
                     </p>
                   ) : (
@@ -305,40 +274,13 @@ function ResourceCreate() {
                       return (
                         <label
                           key={author.id}
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            gap: "10px",
-                            padding: "11px 10px",
-                            borderRadius: "8px",
-                            cursor: "pointer",
-                            background: isSelected
-                              ? "#f0efff"
-                              : "transparent",
-                            color: "#29263b",
-                            fontSize: "14px",
-                          }}
+                          className={`author-picker-option ${
+                            isSelected ? "selected" : ""
+                          }`}
                         >
                           <span>{author.name}</span>
 
-                          <span
-                            style={{
-                              width: "19px",
-                              height: "19px",
-                              flexShrink: 0,
-                              borderRadius: "5px",
-                              border: isSelected
-                                ? "1px solid #667eea"
-                                : "1px solid #c9c9d5",
-                              background: isSelected
-                                ? "#667eea"
-                                : "#ffffff",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            }}
-                          >
+                          <span className="author-picker-checkbox">
                             {isSelected && (
                               <Check size={14} color="#ffffff" />
                             )}
@@ -348,7 +290,7 @@ function ResourceCreate() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => handleAuthorToggle(author.id)}
-                            style={{ display: "none" }}
+                            className="author-picker-native-checkbox"
                           />
                         </label>
                       );
@@ -464,35 +406,32 @@ function ResourceCreate() {
             <strong>
               {form.file ? form.file.name : "انتخاب فایل PDF یا EPUB"}
             </strong>
-            <span>فایل موردنظر را از سیستم انتخاب کن.</span>
+            <span>
+              {form.file
+                ? `${formatResourceFileSize(form.file.size)} · آماده بارگذاری`
+                : `فایل PDF یا EPUB · حداکثر ${MAX_RESOURCE_FILE_SIZE_MB} مگابایت`}
+            </span>
 
             <input
               type="file"
-              accept=".pdf,.epub,application/pdf,application/epub+zip"
+              accept={RESOURCE_FILE_ACCEPT}
               onChange={handleFileChange}
-              required
             />
           </label>
+          {fileError && (
+            <div className="resource-form-message error" role="alert">
+              <AlertCircle size={19} />
+              <span>{fileError}</span>
+            </div>
+          )}
         </section>
 
         <section className="resource-form-section">
           <h2>تنظیمات انتشار و دسترسی</h2>
 
           <div className="resource-form-grid">
-            <div
-              className="resource-form-field full-width"
-              style={{
-                padding: "14px 16px",
-                borderRadius: "12px",
-                background: "#f3f1ff",
-                border: "1px solid #ded9ff",
-                color: "#51469a",
-                lineHeight: 1.9,
-              }}
-            >
-              <label style={{ color: "#51469a", fontWeight: 700 }}>
-                وضعیت انتشار
-              </label>
+            <div className="resource-form-field full-width resource-publish-notice">
+              <label>وضعیت انتشار</label>
               <span>
                 منبع پس از ثبت به‌صورت پیش‌نویس ذخیره می‌شود. انتشار یا
                 بایگانی آن بعداً از طریق عملیات مدیریت منبع انجام خواهد شد.

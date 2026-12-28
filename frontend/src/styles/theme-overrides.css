@@ -1,0 +1,739 @@
+/*
+ * Shared dark-theme corrections for existing pages.
+ * Keep the light theme and the project's purple visual identity unchanged.
+ */
+
+:root[data-theme="dark"] {
+  accent-color: var(--primary);
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-layout,
+:root[data-theme="dark"] .main-content {
+  background-color: var(--background);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .site-header,
+:root[data-theme="dark"] .main-navbar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .brand-name,
+:root[data-theme="dark"] .nav-item {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .brand-caption,
+:root[data-theme="dark"] .search-shortcut {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .header-search {
+  color: var(--text-secondary);
+  background: var(--input-bg);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .header-search input {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .header-search input::placeholder {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .header-search:focus-within {
+  background: var(--surface-raised);
+}
+
+:root[data-theme="dark"] .header-login-button,
+:root[data-theme="dark"] .profile-link,
+:root[data-theme="dark"] .mobile-menu-button,
+:root[data-theme="dark"] .theme-toggle-button {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .header-login-button:hover,
+:root[data-theme="dark"] .profile-link:hover,
+:root[data-theme="dark"] .mobile-menu-button:hover {
+  background: #30364c;
+}
+
+:root[data-theme="dark"] .nav-item:hover,
+:root[data-theme="dark"] .nav-item.active {
+  color: var(--primary);
+}
+
+/* Shared page headings, metadata, counters and links. */
+:root[data-theme="dark"] .authors-eyebrow,
+:root[data-theme="dark"] .categories-eyebrow,
+:root[data-theme="dark"] .favorites-eyebrow,
+:root[data-theme="dark"] .library-eyebrow,
+:root[data-theme="dark"] .profile-eyebrow,
+:root[data-theme="dark"] .authors-count,
+:root[data-theme="dark"] .categories-count,
+:root[data-theme="dark"] .favorites-count,
+:root[data-theme="dark"] .author-card-link,
+:root[data-theme="dark"] .category-card-link,
+:root[data-theme="dark"] .favorite-card-label,
+:root[data-theme="dark"] .favorite-view-link,
+:root[data-theme="dark"] .library-book-more,
+:root[data-theme="dark"] .resource-back-link,
+:root[data-theme="dark"] .resource-edit-back,
+:root[data-theme="dark"] .resource-back-button {
+  color: var(--primary);
+}
+
+:root[data-theme="dark"] .authors-heading p,
+:root[data-theme="dark"] .categories-heading p,
+:root[data-theme="dark"] .favorites-heading p,
+:root[data-theme="dark"] .library-heading p,
+:root[data-theme="dark"] .favorites-results-heading span,
+:root[data-theme="dark"] .author-card p,
+:root[data-theme="dark"] .category-card p,
+:root[data-theme="dark"] .author-number,
+:root[data-theme="dark"] .category-number,
+:root[data-theme="dark"] .authors-state p,
+:root[data-theme="dark"] .categories-state p,
+:root[data-theme="dark"] .favorites-state p,
+:root[data-theme="dark"] .library-state p,
+:root[data-theme="dark"] .library-results-heading span,
+:root[data-theme="dark"] .library-book-description,
+:root[data-theme="dark"] .library-book-author,
+:root[data-theme="dark"] .favorite-card-author {
+  color: var(--text-secondary);
+}
+
+/* Cards that previously fell back to hard-coded white because the old
+   --card-background alias had not been declared. */
+:root[data-theme="dark"] .author-card,
+:root[data-theme="dark"] .category-card,
+:root[data-theme="dark"] .favorite-card,
+:root[data-theme="dark"] .authors-state,
+:root[data-theme="dark"] .categories-state,
+:root[data-theme="dark"] .favorites-state,
+:root[data-theme="dark"] .authors-create-form,
+:root[data-theme="dark"] .categories-create-form,
+:root[data-theme="dark"] .profile-card {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .author-card-link,
+:root[data-theme="dark"] .category-card-link,
+:root[data-theme="dark"] .favorite-card-footer {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .author-avatar,
+:root[data-theme="dark"] .category-card-icon,
+:root[data-theme="dark"] .authors-state-icon,
+:root[data-theme="dark"] .categories-state-icon,
+:root[data-theme="dark"] .favorites-state-icon,
+:root[data-theme="dark"] .authors-form-icon,
+:root[data-theme="dark"] .categories-form-icon,
+:root[data-theme="dark"] .profile-detail-icon {
+  color: var(--primary);
+  background: rgba(160, 170, 255, 0.14);
+}
+
+:root[data-theme="dark"] .authors-form-field input,
+:root[data-theme="dark"] .categories-form-field input,
+:root[data-theme="dark"] .categories-form-field select,
+:root[data-theme="dark"] .library-category-select,
+:root[data-theme="dark"] .library-search,
+:root[data-theme="dark"] .profile-detail {
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .authors-form-field input::placeholder,
+:root[data-theme="dark"] .categories-form-field input::placeholder,
+:root[data-theme="dark"] .library-search input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .authors-cancel-button,
+:root[data-theme="dark"] .categories-cancel-button {
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .authors-success-message,
+:root[data-theme="dark"] .categories-success-message {
+  color: #9af0c4;
+  background: rgba(25, 91, 67, 0.36);
+  border-color: rgba(117, 225, 174, 0.3);
+}
+
+:root[data-theme="dark"] .authors-form-message.error,
+:root[data-theme="dark"] .categories-form-message.error {
+  color: #ffabb3;
+}
+
+/* Favorites and library cards. */
+:root[data-theme="dark"] .favorite-card-content,
+:root[data-theme="dark"] .library-book-info {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .favorite-card-author svg {
+  color: #b7bdd4;
+}
+
+:root[data-theme="dark"] .favorite-remove-button {
+  color: #ff9aa2;
+  background: rgba(255, 130, 145, 0.1);
+  border-color: rgba(255, 130, 145, 0.25);
+}
+
+:root[data-theme="dark"] .library-stat-card,
+:root[data-theme="dark"] .library-toolbar,
+:root[data-theme="dark"] .library-book-card,
+:root[data-theme="dark"] .library-state {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .library-stat-icon,
+:root[data-theme="dark"] .library-book-category {
+  color: var(--primary);
+  background: rgba(160, 170, 255, 0.14);
+}
+
+/* Profile page uses some legacy variable names; map them to the shared theme. */
+:root[data-theme="dark"] .profile-page,
+:root[data-theme="dark"] .profile-detail,
+:root[data-theme="dark"] .profile-card {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .profile-heading p,
+:root[data-theme="dark"] .profile-username,
+:root[data-theme="dark"] .profile-detail span,
+:root[data-theme="dark"] .profile-actions p,
+:root[data-theme="dark"] .profile-loading {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .profile-role {
+  color: #c4caff;
+  background: rgba(160, 170, 255, 0.15);
+}
+
+/* Resource create/edit forms. */
+:root[data-theme="dark"] .resource-create-page,
+:root[data-theme="dark"] .resource-edit-page,
+:root[data-theme="dark"] .resource-management-page {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-create-title p,
+:root[data-theme="dark"] .resource-form-field small,
+:root[data-theme="dark"] .resource-file-upload span,
+:root[data-theme="dark"] .resource-edit-heading p,
+:root[data-theme="dark"] .resource-edit-field small,
+:root[data-theme="dark"] .resource-edit-file span,
+:root[data-theme="dark"] .resource-edit-no-file,
+:root[data-theme="dark"] .resource-edit-loading {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-form-section,
+:root[data-theme="dark"] .resource-edit-form,
+:root[data-theme="dark"] .resource-edit-file,
+:root[data-theme="dark"] .resource-edit-dropdown-menu {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-form-section h2,
+:root[data-theme="dark"] .resource-edit-section {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-form-field input,
+:root[data-theme="dark"] .resource-form-field select,
+:root[data-theme="dark"] .resource-form-field textarea,
+:root[data-theme="dark"] .resource-edit-field input,
+:root[data-theme="dark"] .resource-edit-field select,
+:root[data-theme="dark"] .resource-edit-field textarea {
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-form-field input:focus,
+:root[data-theme="dark"] .resource-form-field select:focus,
+:root[data-theme="dark"] .resource-form-field textarea:focus,
+:root[data-theme="dark"] .resource-edit-field input:focus,
+:root[data-theme="dark"] .resource-edit-field select:focus,
+:root[data-theme="dark"] .resource-edit-field textarea:focus {
+  border-color: var(--primary);
+}
+
+:root[data-theme="dark"] .resource-file-upload {
+  color: var(--primary);
+  background: rgba(160, 170, 255, 0.08);
+  border-color: rgba(160, 170, 255, 0.5);
+}
+
+:root[data-theme="dark"] .resource-cancel-button,
+:root[data-theme="dark"] .resource-edit-cancel {
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-form-message.error,
+:root[data-theme="dark"] .resource-edit-message.error {
+  color: #ffabb3;
+  background: var(--danger-bg);
+}
+
+:root[data-theme="dark"] .resource-form-message.success,
+:root[data-theme="dark"] .resource-edit-message.success {
+  color: #9af0c4;
+  background: var(--success-bg);
+}
+
+:root[data-theme="dark"] .resource-edit-file-note {
+  color: var(--text-secondary);
+  background: rgba(160, 170, 255, 0.09);
+}
+
+/* Bulk resource registration and its author-picker dropdown. */
+:root[data-theme="dark"] .resource-bulk-page {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-bulk-list-item,
+:root[data-theme="dark"] .resource-bulk-submit-actions,
+:root[data-theme="dark"] .resource-bulk-modal,
+:root[data-theme="dark"] .resource-bulk-modal-heading,
+:root[data-theme="dark"] .resource-bulk-modal-footer {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-bulk-author-picker summary,
+:root[data-theme="dark"] .resource-bulk-author-options {
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-bulk-author-options label,
+:root[data-theme="dark"] .resource-bulk-author-options > p {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-bulk-author-options label:hover,
+:root[data-theme="dark"] .resource-bulk-author-options label.selected {
+  background: var(--surface-hover);
+}
+
+:root[data-theme="dark"] .resource-bulk-check {
+  background: var(--input-bg);
+  border-color: #69718c;
+}
+
+:root[data-theme="dark"] .resource-bulk-check.checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+:root[data-theme="dark"] .resource-bulk-draft-info {
+  color: #d3d5ff;
+  background: rgba(117, 107, 210, 0.16);
+  border-color: rgba(160, 170, 255, 0.25);
+}
+
+:root[data-theme="dark"] .resource-bulk-draft-info label {
+  color: #e0e2ff;
+}
+
+:root[data-theme="dark"] .resource-bulk-modal-heading h2,
+:root[data-theme="dark"] .resource-bulk-modal-heading p {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-bulk-modal-close {
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-bulk-modal-close:hover,
+:root[data-theme="dark"] .resource-bulk-remove:hover:not(:disabled) {
+  color: #ffabb3;
+  background: var(--danger-bg);
+}
+
+/* Resource management cards, filters, status pills and version history. */
+:root[data-theme="dark"] .resource-management-refresh {
+  color: var(--primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-management-refresh:hover {
+  background: var(--surface-hover);
+}
+
+:root[data-theme="dark"] .resource-management-stat,
+:root[data-theme="dark"] .resource-management-panel,
+:root[data-theme="dark"] .resource-version-item {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-management-tabs button {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-management-tabs button:hover,
+:root[data-theme="dark"] .resource-management-tabs button.active {
+  color: #d2d7ff;
+  background: rgba(160, 170, 255, 0.15);
+}
+
+:root[data-theme="dark"] .resource-management-search {
+  color: var(--text-secondary);
+  background: var(--input-bg);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-management-search input {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-management-search input::placeholder,
+:root[data-theme="dark"] .resource-management-search button,
+:root[data-theme="dark"] .resource-management-message,
+:root[data-theme="dark"] .resource-management-file-info span,
+:root[data-theme="dark"] .resource-action-loading {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-management-card {
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-management-card:hover {
+  background: rgba(160, 170, 255, 0.06);
+}
+
+:root[data-theme="dark"] .resource-management-cover {
+  color: #c4caff;
+  background: linear-gradient(145deg, #303451, #252b45);
+}
+
+:root[data-theme="dark"] .resource-stat-icon.purple,
+:root[data-theme="dark"] .resource-stat-icon.gray {
+  color: #c4caff;
+  background: rgba(160, 170, 255, 0.14);
+}
+
+:root[data-theme="dark"] .resource-stat-icon.orange {
+  color: #ffd18a;
+  background: rgba(240, 192, 120, 0.14);
+}
+
+:root[data-theme="dark"] .resource-stat-icon.green {
+  color: #91e8bd;
+  background: rgba(117, 225, 174, 0.13);
+}
+
+:root[data-theme="dark"] .status-draft,
+:root[data-theme="dark"] .resource-action.archive {
+  color: #ffd18a;
+  background: rgba(240, 192, 120, 0.14);
+}
+
+:root[data-theme="dark"] .status-published,
+:root[data-theme="dark"] .resource-action.publish {
+  color: #91e8bd;
+  background: rgba(117, 225, 174, 0.14);
+}
+
+:root[data-theme="dark"] .status-archived {
+  color: #c1c6d8;
+  background: rgba(193, 198, 216, 0.12);
+}
+
+:root[data-theme="dark"] .resource-action.edit {
+  color: #c4caff;
+  background: rgba(160, 170, 255, 0.15);
+}
+
+:root[data-theme="dark"] .resource-action.delete {
+  color: #ff9ca5;
+  background: rgba(255, 130, 145, 0.13);
+}
+
+:root[data-theme="dark"] .resource-action.edit:hover,
+:root[data-theme="dark"] .resource-action.publish:hover,
+:root[data-theme="dark"] .resource-action.archive:hover,
+:root[data-theme="dark"] .resource-action.delete:hover {
+  filter: brightness(1.16);
+}
+
+:root[data-theme="dark"] .resource-management-error {
+  color: #ffb0b7;
+  background: rgba(112, 42, 57, 0.3);
+  border-color: rgba(255, 146, 155, 0.28);
+}
+
+:root[data-theme="dark"] .resource-version-item.active {
+  background: rgba(160, 170, 255, 0.08);
+  border-color: rgba(160, 170, 255, 0.38);
+}
+
+:root[data-theme="dark"] .resource-version-details strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-version-details span,
+:root[data-theme="dark"] .resource-version-toggle {
+  color: #c6ccff;
+}
+
+:root[data-theme="dark"] .resource-version-toggle,
+:root[data-theme="dark"] .resource-version-download {
+  background: rgba(160, 170, 255, 0.12);
+  border-color: rgba(160, 170, 255, 0.27);
+}
+
+/* Resource details: retain the three-dimensional paper/book artwork, but
+   make the information panels and text follow the active theme. */
+:root[data-theme="dark"] .resource-details-card,
+:root[data-theme="dark"] .resource-extra-details,
+:root[data-theme="dark"] .resource-download-section,
+:root[data-theme="dark"] .resource-details-state {
+  color: var(--text-primary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-details-main {
+  background:
+    radial-gradient(circle at 10% 10%, rgba(160, 170, 255, 0.13), transparent 35%),
+    linear-gradient(125deg, #252842, #22263f 55%, #2d2850);
+}
+
+:root[data-theme="dark"] .resource-details-info h1,
+:root[data-theme="dark"] .resource-details-description h2,
+:root[data-theme="dark"] .resource-extra-details h2,
+:root[data-theme="dark"] .resource-download-heading h2,
+:root[data-theme="dark"] .resource-extra-item strong,
+:root[data-theme="dark"] .resource-download-file-info strong,
+:root[data-theme="dark"] .resource-details-error h2 {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .resource-details-eyebrow,
+:root[data-theme="dark"] .resource-extra-icon,
+:root[data-theme="dark"] .resource-download-heading-icon {
+  color: #c5cbff;
+}
+
+:root[data-theme="dark"] .resource-details-tags span {
+  color: #d3d7ff;
+  background: rgba(21, 24, 42, 0.55);
+  border-color: rgba(180, 170, 245, 0.25);
+}
+
+:root[data-theme="dark"] .resource-details-description p,
+:root[data-theme="dark"] .resource-download-heading p,
+:root[data-theme="dark"] .resource-download-file-info span,
+:root[data-theme="dark"] .resource-extra-item span {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-extra-item,
+:root[data-theme="dark"] .resource-download-item,
+:root[data-theme="dark"] .resource-download-empty {
+  color: var(--text-primary);
+  background: var(--input-bg);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-download-error {
+  color: #ffabb3;
+  background: var(--danger-bg);
+}
+
+:root[data-theme="dark"] .resource-download-note {
+  color: #9af0c4;
+}
+
+/* Generic native controls and browser autofill. */
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+  color: var(--text-primary);
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] input:-webkit-autofill,
+:root[data-theme="dark"] input:-webkit-autofill:hover,
+:root[data-theme="dark"] input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  box-shadow: 0 0 0 1000px var(--input-bg) inset;
+  transition: background-color 9999s ease-out;
+}
+
+/* Empty fallback cover should not remain a pale block in dark mode. */
+:root[data-theme="dark"] .book3d-placeholder {
+  color: #c5cbff;
+  background: linear-gradient(145deg, #303654, #242a43);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .main-navbar,
+  .theme-toggle-button {
+    transition: none;
+  }
+}
+
+/* Small remaining accents, helper labels and feedback states. */
+:root[data-theme="dark"] .resource-management-eyebrow,
+:root[data-theme="dark"] .resource-bulk-list-heading > span,
+:root[data-theme="dark"] .resource-bulk-status.pending,
+:root[data-theme="dark"] .resource-bulk-edit-label,
+:root[data-theme="dark"] .resource-create-loading,
+:root[data-theme="dark"] .resource-back-button,
+:root[data-theme="dark"] .resource-edit-back,
+:root[data-theme="dark"] .resource-edit-file > svg,
+:root[data-theme="dark"] .profile-details-heading,
+:root[data-theme="dark"] .profile-spinner,
+:root[data-theme="dark"] .library-eyebrow,
+:root[data-theme="dark"] .library-empty > svg {
+  color: var(--primary);
+}
+
+:root[data-theme="dark"] .resource-bulk-stats .success-text,
+:root[data-theme="dark"] .resource-bulk-status.success {
+  color: #91e8bd;
+}
+
+:root[data-theme="dark"] .resource-bulk-stats .error-text,
+:root[data-theme="dark"] .resource-bulk-status.error,
+:root[data-theme="dark"] .resource-bulk-remove {
+  color: #ff9ca5;
+}
+
+:root[data-theme="dark"] .resource-create-loading,
+:root[data-theme="dark"] .resource-bulk-list-heading p,
+:root[data-theme="dark"] .resource-bulk-list-file small {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .profile-logout-button {
+  color: #ff9ca5;
+  background: rgba(255, 130, 145, 0.12);
+  border-color: rgba(255, 130, 145, 0.28);
+}
+
+:root[data-theme="dark"] .profile-logout-button:hover {
+  color: #ffffff;
+  background: #c94d62;
+}
+
+:root[data-theme="dark"] .library-favorite-button {
+  color: #d3d7ff;
+  background: rgba(25, 29, 47, 0.88);
+  border-color: rgba(180, 185, 220, 0.35);
+}
+
+:root[data-theme="dark"] .library-favorite-button:hover:not(:disabled) {
+  color: #ffffff;
+  background: #4a4b86;
+}
+
+:root[data-theme="dark"] .library-favorite-error {
+  color: #ffabb3;
+}
+
+:root[data-theme="dark"] .favorite-card-label,
+:root[data-theme="dark"] .library-book-more,
+:root[data-theme="dark"] .resource-management-refresh:hover {
+  color: var(--primary);
+}
+
+:root[data-theme="dark"] .resource-edit-message.error {
+  color: #ffabb3;
+}
+
+:root[data-theme="dark"] .resource-edit-message.success {
+  color: #9af0c4;
+}
+
+:root[data-theme="dark"] .resource-file-upload,
+:root[data-theme="dark"] .resource-bulk-modal-eyebrow,
+:root[data-theme="dark"] .resource-version-download {
+  color: var(--primary);
+}
+
+:root[data-theme="dark"] .version-active {
+  color: #91e8bd;
+}
+
+:root[data-theme="dark"] .resource-version-download:hover {
+  color: #ffffff;
+  background: #667eea;
+}
+
+/* Resource form refinements added for version uploads and status guidance. */
+:root[data-theme="dark"] .resource-publish-notice {
+  color: #d3d5ff;
+  background: rgba(117, 107, 210, 0.15);
+  border-color: rgba(160, 170, 255, 0.26);
+}
+
+:root[data-theme="dark"] .resource-publish-notice label {
+  color: #e0e2ff;
+}
+
+:root[data-theme="dark"] .resource-publish-notice span {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-edit-version-upload {
+  color: var(--primary);
+  background: rgba(160, 170, 255, 0.08);
+  border-color: rgba(160, 170, 255, 0.42);
+}
+
+:root[data-theme="dark"] .resource-edit-version-upload span {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="dark"] .resource-edit-active-badge {
+  color: #91e8bd !important;
+  background: rgba(117, 225, 174, 0.13);
+}
+
+:root[data-theme="dark"] .resource-edit-remove-file {
+  color: var(--text-secondary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+:root[data-theme="dark"] .resource-edit-remove-file:hover:not(:disabled) {
+  color: #ffabb3;
+  background: var(--danger-bg);
+  border-color: rgba(255, 146, 155, 0.3);
+}

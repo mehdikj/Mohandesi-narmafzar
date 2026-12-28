@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/mainlayout";
@@ -15,6 +16,7 @@ import Profile from "./pages/profile";
 import ResourceCreate from "./pages/admin/resourcecreate";
 import ResourceEdit from "./pages/admin/resourceedit";
 import ResourceBulk from "./pages/admin/resourcebulk";
+import ResourceManagement from "./pages/admin/resourcemanagement";
 
 import "./App.css";
 
@@ -82,6 +84,17 @@ function App() {
             <ProtectedRoute>
               <MainLayout>
                 <Profile />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/resources"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
+              <MainLayout>
+                <ResourceManagement />
               </MainLayout>
             </ProtectedRoute>
           }

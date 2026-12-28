@@ -1,5 +1,6 @@
 
 import api from "./api";
+import { validateResourceFile } from "../utils/resourceFiles";
 
 export const getResources = async (params = {}) => {
   const response = await api.get("/resources/", { params });
@@ -41,7 +42,7 @@ const appendFormValue = (formData, key, value) => {
   if (value === null || value === undefined || value === "") return;
 
   if (key === "file") {
-    if (value instanceof File) {
+    if (typeof File !== "undefined" && value instanceof File) {
       formData.append(key, value);
     }
     return;
@@ -78,6 +79,9 @@ const toResourceFormData = (resourceData) => {
 };
 
 export const createResource = async (resourceData) => {
+  const fileError = validateResourceFile(resourceData?.file);
+  if (fileError) throw new Error(fileError);
+
   const payload = { ...resourceData };
 
   delete payload.status;
@@ -86,7 +90,8 @@ export const createResource = async (resourceData) => {
 
   const response = await api.post(
     "/resources/",
-    toResourceFormData(payload)
+    toResourceFormData(payload),
+    { timeout: 0 }
   );
 
   return response.data;
@@ -94,6 +99,11 @@ export const createResource = async (resourceData) => {
 
 export const updateResource = async (id, resourceData) => {
   const payload = { ...resourceData };
+
+  if (payload.file) {
+    const fileError = validateResourceFile(payload.file);
+    if (fileError) throw new Error(fileError);
+  }
 
   if (!payload.expected_updated_at) {
     throw new Error(
@@ -105,12 +115,14 @@ export const updateResource = async (id, resourceData) => {
   delete payload.files;
   delete payload.updated_at;
 
-  const hasNewFile = payload.file instanceof File;
+  const hasNewFile =
+    typeof File !== "undefined" && payload.file instanceof File;
 
   const response = hasNewFile
     ? await api.patch(
         `/resources/${id}/`,
-        toResourceFormData(payload)
+        toResourceFormData(payload),
+        { timeout: 0 }
       )
     : await api.patch(`/resources/${id}/`, payload);
 
@@ -165,6 +177,13 @@ export const bulkCreateResources = async (items = []) => {
 
   const formData = new FormData();
 
+  items.forEach((item, index) => {
+    const fileError = validateResourceFile(item?.file);
+    if (fileError) {
+      throw new Error(`منبع شماره ${index + 1}: ${fileError}`);
+    }
+  });
+
   const serializedItems = items.map((item, index) => {
     const payload = { ...item };
     const uploadedFile = payload.file;
@@ -174,7 +193,7 @@ export const bulkCreateResources = async (items = []) => {
     delete payload.updated_at;
     delete payload.expected_updated_at;
 
-    if (uploadedFile instanceof File) {
+    if (typeof File !== "undefined" && uploadedFile instanceof File) {
       const fileKey = `resource_file_${index}`;
       payload.file_key = fileKey;
       formData.append(fileKey, uploadedFile);
@@ -187,7 +206,8 @@ export const bulkCreateResources = async (items = []) => {
 
   const response = await api.post(
     "/resources/bulk/",
-    formData
+    formData,
+    { timeout: 0 }
   );
 
   return response.data;

@@ -5,13 +5,16 @@ import {
   BookOpen,
   UserRound,
   LogIn,
-  Menu,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 function Header() {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="site-header">
@@ -24,7 +27,9 @@ function Header() {
 
           <div className="brand-text">
             <span className="brand-name">کتابخانه دیجیتال</span>
-            <span className="brand-caption">دانش و آگاهی، همیشه در دسترس</span>
+            <span className="brand-caption">
+              دانش و آگاهی، همیشه در دسترس
+            </span>
           </div>
         </Link>
 
@@ -41,14 +46,39 @@ function Header() {
 
         <div className="header-actions">
 
+          <button
+            type="button"
+            className="theme-toggle-button"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "light"
+                ? "فعال کردن حالت تاریک"
+                : "فعال کردن حالت روشن"
+            }
+            title={
+              theme === "light"
+                ? "حالت تاریک"
+                : "حالت روشن"
+            }
+          >
+            {theme === "light" ? (
+              <Moon size={19} />
+            ) : (
+              <Sun size={19} />
+            )}
+          </button>
+
           {isAuthenticated ? (
             <>
               <Link to="/profile" className="profile-link">
                 <UserRound size={19} />
-                <span>{user?.display_name || user?.username}</span>
+                <span>
+                  {user?.display_name || user?.username}
+                </span>
               </Link>
 
               <button
+                type="button"
                 className="header-login-button"
                 onClick={logout}
               >
@@ -67,8 +97,6 @@ function Header() {
               </Link>
             </>
           )}
-
-          
 
         </div>
       </div>

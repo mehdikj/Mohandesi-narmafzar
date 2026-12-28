@@ -1,12 +1,15 @@
 
 import { useState } from "react";
+import { Sun, Moon } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/auth";
+import { useTheme } from "../context/ThemeContext";
 import "./register.css";
 import LibraryAnimation from "../components/common/libraryanimation";
 
 function Register() {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useTheme();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -64,6 +67,15 @@ function Register() {
 
   return (
     <div className="register-page">
+      <button
+        type="button"
+        className="auth-theme-toggle-button"
+        onClick={toggleTheme}
+        aria-label={theme === "light" ? "فعال کردن حالت تاریک" : "فعال کردن حالت روشن"}
+        title={theme === "light" ? "حالت تاریک" : "حالت روشن"}
+      >
+        {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
+      </button>
       <LibraryAnimation />
 
       <div className="register-container">

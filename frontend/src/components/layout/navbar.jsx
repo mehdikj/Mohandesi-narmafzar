@@ -1,3 +1,4 @@
+
 import { NavLink } from "react-router-dom";
 import {
   Home,
@@ -7,6 +8,7 @@ import {
   Bookmark,
   BookPlus,
   Files,
+  ClipboardList,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -33,6 +35,11 @@ function Navbar() {
   if (isAuthenticated && (isAdmin || isLibrarian)) {
     managementItems.push(
       {
+        title: "مدیریت منابع",
+        path: "/admin/resources",
+        icon: ClipboardList,
+      },
+      {
         title: "ثبت منبع جدید",
         path: "/admin/resources/create",
         icon: BookPlus,
@@ -57,7 +64,10 @@ function Navbar() {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === "/"}
+              end={
+                item.path === "/" ||
+                item.path === "/admin/resources"
+              }
               className={({ isActive }) =>
                 `nav-item ${isActive ? "active" : ""}`
               }

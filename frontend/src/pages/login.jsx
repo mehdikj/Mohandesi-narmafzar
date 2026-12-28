@@ -1,8 +1,9 @@
 
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, LogIn, Sun, Moon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 
 import "./login.css";
 import LibraryAnimation from "../components/common/libraryanimation";
@@ -11,6 +12,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -65,6 +67,15 @@ function Login() {
 
   return (
     <div className="login-page">
+      <button
+        type="button"
+        className="auth-theme-toggle-button"
+        onClick={toggleTheme}
+        aria-label={theme === "light" ? "فعال کردن حالت تاریک" : "فعال کردن حالت روشن"}
+        title={theme === "light" ? "حالت تاریک" : "حالت روشن"}
+      >
+        {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
+      </button>
       <LibraryAnimation />
 
       <div className="login-container">

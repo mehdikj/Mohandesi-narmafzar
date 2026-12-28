@@ -1,6 +1,7 @@
 
 .register-page {
-  min-height: calc(100vh - 80px);
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -242,5 +243,146 @@
   .register-page::before,
   .register-page::after {
     animation: none;
+  }
+}
+
+/* Authentication page: keep the complete viewport covered in both themes. */
+.register-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(139, 112, 220, 0.2), transparent 32%),
+    radial-gradient(circle at 88% 82%, rgba(102, 160, 220, 0.2), transparent 35%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.9), transparent 65%),
+    radial-gradient(circle at 18% 25%, rgba(115, 91, 190, 0.3) 1px, transparent 2px),
+    radial-gradient(circle at 78% 18%, rgba(115, 91, 190, 0.28) 1px, transparent 2px),
+    radial-gradient(circle at 65% 75%, rgba(115, 91, 190, 0.3) 1px, transparent 2px),
+    radial-gradient(circle at 32% 85%, rgba(115, 91, 190, 0.25) 1px, transparent 2px),
+    #f4f3fc;
+}
+
+.register-container {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.52));
+  border-color: rgba(255, 255, 255, 0.82);
+}
+
+.register-container input {
+  background: rgba(255, 255, 255, 0.76);
+  color: #292d3e;
+}
+
+.register-container input:focus {
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.register-container input::placeholder {
+  color: #777b91;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .register-page {
+  background:
+    radial-gradient(circle at 10% 12%, rgba(139, 112, 220, 0.22), transparent 32%),
+    radial-gradient(circle at 88% 82%, rgba(75, 135, 205, 0.2), transparent 35%),
+    radial-gradient(circle at 18% 25%, rgba(190, 170, 255, 0.42) 1px, transparent 2px),
+    radial-gradient(circle at 78% 18%, rgba(190, 170, 255, 0.38) 1px, transparent 2px),
+    radial-gradient(circle at 65% 75%, rgba(160, 190, 255, 0.38) 1px, transparent 2px),
+    radial-gradient(circle at 32% 85%, rgba(190, 170, 255, 0.34) 1px, transparent 2px),
+    #101321;
+}
+
+:root[data-theme="dark"] .register-container {
+  background: linear-gradient(145deg, rgba(34, 39, 61, 0.94), rgba(25, 29, 47, 0.94));
+  border: 1px solid rgba(173, 164, 238, 0.32);
+  box-shadow:
+    0 25px 65px rgba(0, 0, 0, 0.38),
+    0 8px 25px rgba(102, 126, 234, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="dark"] .register-container h1 {
+  color: #f4f5ff;
+}
+
+:root[data-theme="dark"] .register-container > p,
+:root[data-theme="dark"] .register-login-link {
+  color: #c7cbe0;
+}
+
+:root[data-theme="dark"] .register-container input {
+  color: #f4f5ff;
+  background: rgba(14, 18, 33, 0.82);
+  border-color: #505875;
+}
+
+:root[data-theme="dark"] .register-container input:focus {
+  background: rgba(20, 25, 44, 0.98);
+  border-color: #a0aaff;
+}
+
+:root[data-theme="dark"] .register-container input::placeholder {
+  color: #b6bdd5;
+}
+
+:root[data-theme="dark"] .register-error {
+  color: #ffb0b7;
+  background: rgba(112, 42, 57, 0.42);
+  border-color: rgba(255, 146, 155, 0.35);
+}
+
+:root[data-theme="dark"] .register-success {
+  color: #9af0c4;
+  background: rgba(25, 91, 67, 0.36);
+  border-color: rgba(117, 225, 174, 0.35);
+}
+
+
+
+.auth-theme-toggle-button {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(125, 112, 170, 0.25);
+  border-radius: 13px;
+  color: #594b87;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 6px 20px rgba(48, 37, 92, 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: 0.2s ease;
+}
+
+.auth-theme-toggle-button:hover {
+  color: #667eea;
+  border-color: #667eea;
+  transform: translateY(-2px);
+}
+
+:root[data-theme="dark"] .auth-theme-toggle-button {
+  color: #e2e5ff;
+  background: rgba(35, 40, 63, 0.92);
+  border-color: rgba(173, 164, 238, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+:root[data-theme="dark"] .auth-theme-toggle-button:hover {
+  color: #ffffff;
+  border-color: #a0aaff;
+  background: rgba(54, 60, 91, 0.96);
+}
+
+@media (max-width: 600px) {
+  .auth-theme-toggle-button {
+    top: 13px;
+    left: 13px;
+    width: 40px;
+    height: 40px;
   }
 }

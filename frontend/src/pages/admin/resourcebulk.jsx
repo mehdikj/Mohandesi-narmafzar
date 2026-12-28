@@ -22,11 +22,15 @@ import {
   getAuthors,
   getCategories,
 } from "../../services/resource";
+import {
+  formatResourceFileSize,
+  MAX_RESOURCE_FILE_SIZE_MB,
+  RESOURCE_FILE_ACCEPT,
+  validateResourceFile,
+} from "../../utils/resourceFiles";
 
 import "./resourcecreate.css";
 import "./resourcebulk.css";
-
-const MAX_FILE_SIZE = 250 * 1024 * 1024;
 
 const createResourceDraft = (file, index) => ({
   id: `${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`,
@@ -47,20 +51,8 @@ const createResourceDraft = (file, index) => ({
   error: "",
 });
 
-const validateFile = (file) => {
-  if (!file) return "انتخاب فایل الزامی است.";
+const validateFile = (file) => validateResourceFile(file);
 
-  const extension = file.name.split(".").pop()?.toLowerCase();
-  if (!["pdf", "epub"].includes(extension)) {
-    return "فقط فایل‌های PDF و EPUB قابل قبول هستند.";
-  }
-
-  if (file.size > MAX_FILE_SIZE) {
-    return "حجم فایل نباید بیشتر از ۲۵۰ مگابایت باشد.";
-  }
-
-  return "";
-};
 
 const errorToText = (value) => {
   if (!value) return "ثبت این منبع ناموفق بود.";
@@ -122,6 +114,11 @@ function ResourceBulk() {
 
   const failedCount = useMemo(
     () => rows.filter((row) => row.status === "error").length,
+    [rows]
+  );
+
+  const invalidFileCount = useMemo(
+    () => rows.filter((row) => row.status !== "success" && validateFile(row.file)).length,
     [rows]
   );
 
@@ -249,7 +246,8 @@ function ResourceBulk() {
           const index = pendingRows.findIndex((item) => item.id === row.id);
           if (index < 0) return row;
 
-          const result = results.find((item) => Number(item.index) === index);
+          const result =
+            results.find((item) => Number(item.index) === index) || results[index];
 
           if (!result) {
             return {
@@ -276,7 +274,15 @@ function ResourceBulk() {
         })
       );
     } catch (error) {
-      setPageError(errorToText(error.response?.data || error.message));
+      const message = errorToText(error.response?.data || error.message);
+      setPageError(message);
+      setRows((previous) =>
+        previous.map((row) =>
+          pendingRows.some((pendingRow) => pendingRow.id === row.id)
+            ? { ...row, status: "error", error: message }
+            : row
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -506,11 +512,11 @@ function ResourceBulk() {
               <strong>{row.file.name}</strong>
               <span>
                 {fileError ||
-                  `${(row.file.size / (1024 * 1024)).toFixed(2)} مگابایت · برای جایگزینی فایل کلیک کن.`}
+                  `${formatResourceFileSize(row.file.size)} · حداکثر ${MAX_RESOURCE_FILE_SIZE_MB} مگابایت · برای جایگزینی کلیک کن.`}
               </span>
               <input
                 type="file"
-                accept=".pdf,.epub,application/pdf,application/epub+zip"
+                accept={RESOURCE_FILE_ACCEPT}
                 disabled={isLocked}
                 onChange={(event) => {
                   replaceFile(row.id, event.target.files?.[0]);
@@ -627,10 +633,11 @@ function ResourceBulk() {
             <strong>انتخاب چند فایل PDF یا EPUB</strong>
             <span>
               هر فایل به‌عنوان یک منبع جداگانه با فرم اطلاعات مستقل ثبت می‌شود.
+              حداکثر حجم هر فایل {MAX_RESOURCE_FILE_SIZE_MB} مگابایت است.
             </span>
             <input
               type="file"
-              accept=".pdf,.epub,application/pdf,application/epub+zip"
+              accept={RESOURCE_FILE_ACCEPT}
               multiple
               onChange={addFiles}
             />
@@ -640,6 +647,7 @@ function ResourceBulk() {
             <span>تعداد منابع: {rows.length}</span>
             <span className="success-text">موفق: {successCount}</span>
             <span className="error-text">ناموفق: {failedCount}</span>
+            <span className="error-text">فایل نامعتبر: {invalidFileCount}</span>
           </div>
         </section>
 
@@ -669,16 +677,24 @@ function ResourceBulk() {
                       <small>{row.file.name}</small>
                     </span>
 
-                    <span className={`resource-bulk-status ${row.status}`}>
+                    <span
+                      className={`resource-bulk-status ${
+                        row.status === "success"
+                          ? "success"
+                          : row.status === "error" || validateFile(row.file)
+                            ? "error"
+                            : "pending"
+                      }`}
+                    >
                       {row.status === "success" ? (
                         <>
                           <CheckCircle size={16} />
                           ثبت شد
                         </>
-                      ) : row.status === "error" ? (
+                      ) : row.status === "error" || validateFile(row.file) ? (
                         <>
                           <XCircle size={16} />
-                          ناموفق
+                          نیازمند اصلاح
                         </>
                       ) : (
                         <>

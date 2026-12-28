@@ -10,6 +10,8 @@ import {
   CheckCircle2,
   X,
   ChevronDown,
+  Upload,
+  CalendarDays,
 } from "lucide-react";
 
 import {
@@ -18,6 +20,12 @@ import {
   getAuthors,
   updateResource,
 } from "../../services/resource";
+import {
+  formatResourceFileSize,
+  MAX_RESOURCE_FILE_SIZE_MB,
+  RESOURCE_FILE_ACCEPT,
+  validateResourceFile,
+} from "../../utils/resourceFiles";
 
 import "./resourceedit.css";
 
@@ -63,7 +71,7 @@ function getErrorMessage(error) {
   const data = error.response?.data;
 
   if (data && typeof data === "object") {
-    return Object.entries(data)
+    const details = Object.entries(data)
       .map(([field, messages]) => {
         const message = Array.isArray(messages)
           ? messages.join("، ")
@@ -74,9 +82,11 @@ function getErrorMessage(error) {
         return `${field}: ${message}`;
       })
       .join(" | ");
+
+    if (details) return details;
   }
 
-  return "ذخیره تغییرات با مشکل مواجه شد. لطفاً دوباره تلاش کن.";
+  return error?.message || "ذخیره تغییرات با مشکل مواجه شد. لطفاً دوباره تلاش کن.";
 }
 
 function ResourceEdit() {
@@ -89,6 +99,8 @@ function ResourceEdit() {
   const [authors, setAuthors] = useState([]);
   const [categories, setCategories] = useState([]);
   const [currentFiles, setCurrentFiles] = useState([]);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [fileError, setFileError] = useState("");
   const [updatedAt, setUpdatedAt] = useState(null);
 
   const [authorsOpen, setAuthorsOpen] = useState(false);
@@ -224,6 +236,16 @@ function ResourceEdit() {
     )
   );
 
+  const handleVersionFileChange = (event) => {
+    const file = event.target.files?.[0] || null;
+    const message = validateResourceFile(file);
+
+    setFileError(message);
+    setError("");
+    setSelectedFile(message ? null : file);
+    event.target.value = "";
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -232,8 +254,23 @@ function ResourceEdit() {
       return;
     }
 
+    if (fileError) {
+      setError(fileError);
+      return;
+    }
+
+    const selectedFileError = validateResourceFile(selectedFile, {
+      required: false,
+    });
+    if (selectedFileError) {
+      setFileError(selectedFileError);
+      setError(selectedFileError);
+      return;
+    }
+
     setSubmitting(true);
     setError("");
+    setFileError("");
     setSuccess("");
 
     try {
@@ -254,13 +291,29 @@ function ResourceEdit() {
         expected_updated_at: updatedAt,
       };
 
+      if (selectedFile) {
+        resourceData.file = selectedFile;
+      }
+
       if (!updatedAt) {
         throw new Error("زمان آخرین به‌روزرسانی منبع دریافت نشده است. صفحه را دوباره بارگذاری کن.");
       }
 
-      await updateResource(id, resourceData);
-
-      setSuccess("تغییرات منبع با موفقیت ذخیره شد.");
+      const updatedResource = await updateResource(id, resourceData);
+      if (updatedResource?.updated_at) {
+        setUpdatedAt(updatedResource.updated_at);
+      }
+      setCurrentFiles(
+        Array.isArray(updatedResource?.files)
+          ? updatedResource.files
+          : currentFiles
+      );
+      setSelectedFile(null);
+      setSuccess(
+        selectedFile
+          ? "اطلاعات منبع و نسخه جدید فایل با موفقیت ثبت شد."
+          : "تغییرات منبع با موفقیت ذخیره شد."
+      );
 
       setTimeout(() => {
         navigate(`/resources/${id}`);
@@ -531,29 +584,40 @@ function ResourceEdit() {
         </section>
 
         <section className="resource-edit-section">
-          <h2>فایل فعلی منبع</h2>
+          <h2>فایل‌ها و تاریخچه نسخه‌ها</h2>
 
           {currentFiles.length > 0 ? (
             <div className="resource-edit-files">
-              {currentFiles.map((file) => (
-                <div
-                  className="resource-edit-file"
-                  key={file.id}
-                >
-                  <BookOpen size={22} />
-                  <div>
-                    <strong>
-                      {file.file_type || "فایل منبع"}
-                    </strong>
-                    <span>
-                      نسخه {file.version ?? 1}
-                      {file.is_active === false
-                        ? " - غیرفعال"
-                        : " - فعال"}
-                    </span>
+              {[...currentFiles]
+                .sort((a, b) => Number(b.version || 0) - Number(a.version || 0))
+                .map((file) => (
+                  <div
+                    className={`resource-edit-file ${file.is_active ? "active" : ""}`}
+                    key={file.id ?? `${file.version}-${file.file_type}`}
+                  >
+                    <BookOpen size={22} />
+                    <div className="resource-edit-file-details">
+                      <strong>
+                        {file.file_type || "فایل منبع"} · نسخه {file.version ?? 1}
+                      </strong>
+                      <span>
+                        {file.is_active === false ? "نسخه قدیمی" : "نسخه فعال"}
+                        {file.size_bytes
+                          ? ` · ${formatResourceFileSize(file.size_bytes)}`
+                          : ""}
+                      </span>
+                      {file.created_at && (
+                        <span className="resource-edit-file-date">
+                          <CalendarDays size={13} />
+                          {new Date(file.created_at).toLocaleDateString("fa-IR")}
+                        </span>
+                      )}
+                    </div>
+                    {file.is_active && (
+                      <span className="resource-edit-active-badge">فعال</span>
+                    )}
                   </div>
-                </div>
-              ))}
+                ))}
             </div>
           ) : (
             <p className="resource-edit-no-file">
@@ -561,9 +625,49 @@ function ResourceEdit() {
             </p>
           )}
 
+          <label className="resource-edit-version-upload">
+            <Upload size={23} />
+            <strong>
+              {selectedFile ? selectedFile.name : "بارگذاری نسخه جدید فایل"}
+            </strong>
+            <span>
+              {selectedFile
+                ? `${formatResourceFileSize(selectedFile.size)} · فایل آماده ثبت است`
+                : `فایل PDF یا EPUB انتخاب کن. حداکثر حجم ${MAX_RESOURCE_FILE_SIZE_MB} مگابایت است.`}
+            </span>
+            <input
+              type="file"
+              accept={RESOURCE_FILE_ACCEPT}
+              onChange={handleVersionFileChange}
+              disabled={submitting}
+            />
+          </label>
+
+          {fileError && (
+            <div className="resource-form-message error" role="alert">
+              <AlertCircle size={18} />
+              <span>{fileError}</span>
+            </div>
+          )}
+
+          {selectedFile && (
+            <button
+              type="button"
+              className="resource-edit-remove-file"
+              onClick={() => {
+                setSelectedFile(null);
+                setFileError("");
+              }}
+              disabled={submitting}
+            >
+              <X size={15} />
+              انصراف از نسخه جدید
+            </button>
+          )}
+
           <div className="resource-edit-file-note">
-            در این صفحه فقط اطلاعات کتاب و مشخصات آن ویرایش می‌شود.
-            فایل فعلی منبع تغییر نمی‌کند.
+            با ثبت نسخه جدید، فایل قبلی در تاریخچه نگه‌داری می‌شود و نسخه جدید
+            به‌عنوان فایل فعال استفاده خواهد شد.
           </div>
         </section>
 
