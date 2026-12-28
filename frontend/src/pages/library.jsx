@@ -11,6 +11,8 @@ import {
   BookMarked,
   ArrowLeft,
   Heart,
+  FolderOpen,
+  ChevronLeft,
 } from "lucide-react";
 
 import {
@@ -18,6 +20,7 @@ import {
   getCategories,
   getAuthors,
 } from "../services/resource";
+import { getCollections } from "../services/accessControl";
 
 import {
   getFavorites,
@@ -135,6 +138,7 @@ function Library() {
   const [resources, setResources] = useState([]);
   const [categories, setCategories] = useState([]);
   const [authors, setAuthors] = useState([]);
+  const [collections, setCollections] = useState([]);
 
   const [favoriteIds, setFavoriteIds] = useState(new Set());
   const [favoriteLoadingId, setFavoriteLoadingId] = useState(null);
@@ -150,16 +154,18 @@ function Library() {
     setError("");
 
     try {
-      const [resourcesResponse, categoriesResponse, authorsResponse] =
+      const [resourcesResponse, categoriesResponse, authorsResponse, collectionsResponse] =
         await Promise.all([
           getResources(),
           getCategories(),
           getAuthors(),
+          getCollections({ page: 1, page_size: 100 }).catch(() => []),
         ]);
 
       setResources(getList(resourcesResponse));
       setCategories(getList(categoriesResponse));
       setAuthors(getList(authorsResponse));
+      setCollections(getList(collectionsResponse).filter((item) => item.is_active !== false));
     } catch (err) {
       console.error("Library loading error:", err);
 
@@ -193,8 +199,11 @@ function Library() {
   };
 
   useEffect(() => {
-    fetchLibraryData();
-    fetchUserFavorites();
+    const timeout = window.setTimeout(() => {
+      fetchLibraryData();
+      fetchUserFavorites();
+    }, 0);
+    return () => window.clearTimeout(timeout);
   }, []);
 
   const handleFavoriteToggle = async (event, resourceId) => {
@@ -352,6 +361,40 @@ function Library() {
           </div>
         </div>
       </section>
+
+      {collections.length > 0 && (
+        <section className="library-collections-ribbon" aria-label="مجموعه‌های منابع">
+          <div className="library-collections-ribbon-heading">
+            <div className="library-collections-ribbon-title">
+              <span className="library-collections-ribbon-icon"><FolderOpen size={18} /></span>
+              <div>
+                <h2>مجموعه‌های منابع</h2>
+                <p>مجموعه‌های موضوعی کتابخانه</p>
+              </div>
+            </div>
+            <Link to="/collections" className="library-collections-view-all">
+              مشاهده همه <ChevronLeft size={16} />
+            </Link>
+          </div>
+          <div className="library-collections-ribbon-track">
+            {collections.map((collection) => (
+              <Link
+                key={collection.id}
+                to={`/collections?selected=${collection.id}`}
+                className="library-collection-chip"
+                title={collection.description || collection.name}
+              >
+                <span className="library-collection-chip-icon"><Layers size={16} /></span>
+                <span className="library-collection-chip-copy">
+                  <strong>{collection.name}</strong>
+                  <small>{collection.description || "مشاهده مشخصات مجموعه"}</small>
+                </span>
+                <ChevronLeft size={16} className="library-collection-chip-arrow" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="library-toolbar">
         <div className="library-search">

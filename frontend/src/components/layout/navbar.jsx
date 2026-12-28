@@ -9,6 +9,10 @@ import {
   BookPlus,
   Files,
   ClipboardList,
+  UserCog,
+  ShieldCheck,
+  FileKey,
+  FolderOpen,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -25,12 +29,28 @@ function Navbar() {
   const navItems = [
     { title: "صفحه اصلی", path: "/", icon: Home },
     { title: "منابع کتابخانه", path: "/resources", icon: BookOpen },
+    { title: isAuthenticated && (isAdmin || isLibrarian) ? "مدیریت مجموعه‌ها" : "مجموعه منابع", path: "/collections", icon: FolderOpen },
     { title: "دسته‌بندی‌ها", path: "/categories", icon: Layers },
     { title: "نویسندگان", path: "/authors", icon: Users },
     { title: "علاقه‌مندی‌ها", path: "/favorites", icon: Bookmark },
   ];
 
   const managementItems = [];
+
+  if (isAuthenticated && isAdmin) {
+    managementItems.push(
+      {
+        title: "مدیریت کاربران",
+        path: "/admin/users",
+        icon: UserCog,
+      },
+      {
+        title: "کنترل دسترسی",
+        path: "/admin/access-control",
+        icon: ShieldCheck,
+      }
+    );
+  }
 
   if (isAuthenticated && (isAdmin || isLibrarian)) {
     managementItems.push(
@@ -50,6 +70,12 @@ function Navbar() {
         icon: Files,
       }
     );
+  } else if (isAuthenticated) {
+    managementItems.push({
+      title: "منابع تحت مدیریت من",
+      path: "/admin/resources",
+      icon: FileKey,
+    });
   }
 
   const allItems = [...navItems, ...managementItems];

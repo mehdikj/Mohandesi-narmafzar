@@ -163,6 +163,17 @@ export const archiveResource = async (id, expectedUpdatedAt) => {
   return response.data;
 };
 
+export const restoreResource = async (id, expectedUpdatedAt) => {
+  if (!expectedUpdatedAt) {
+    throw new Error("زمان آخرین به‌روزرسانی منبع در دسترس نیست.");
+  }
+
+  const response = await api.post(`/resources/${id}/restore/`, {
+    expected_updated_at: expectedUpdatedAt,
+  });
+  return response.data;
+};
+
 export const deleteResource = async (id) => {
   const response = await api.delete(`/resources/${id}/`);
   return response.data;

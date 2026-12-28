@@ -86,6 +86,12 @@ function Login() {
         <h1>خوش برگشتی!</h1>
         <p>برای ادامه مسیر یادگیری وارد حساب کاربری خودت شو.</p>
 
+        {location.state?.successMessage && (
+          <div className="login-success" role="status">
+            {location.state.successMessage}
+          </div>
+        )}
+
         <form onSubmit={handleSubmit}>
           <div className="login-field">
             <label htmlFor="username">نام کاربری</label>

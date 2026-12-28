@@ -158,3 +158,21 @@ img {
   background: rgba(102, 126, 234, 0.25);
   color: var(--text-primary);
 }
+
+
+/* Responsive safety rails: prevent accidental viewport overflow after rotation. */
+html, body, #root {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+body { overflow-x: clip; }
+img, svg, video, canvas { max-width: 100%; }
+input, select, textarea, button { max-width: 100%; }
+@media (max-width: 480px) {
+  #root { overflow-x: clip; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  html { scroll-padding-top: 8px; }
+  body { min-height: 100dvh; }
+}

@@ -17,6 +17,9 @@ import ResourceCreate from "./pages/admin/resourcecreate";
 import ResourceEdit from "./pages/admin/resourceedit";
 import ResourceBulk from "./pages/admin/resourcebulk";
 import ResourceManagement from "./pages/admin/resourcemanagement";
+import UserManagement from "./pages/admin/usermanagement";
+import AccessControl from "./pages/admin/accesscontrol";
+import CollectionPage from "./pages/collections";
 
 import "./App.css";
 
@@ -38,6 +41,15 @@ function App() {
           element={
             <MainLayout>
               <Library />
+            </MainLayout>
+          }
+        />
+
+        <Route
+          path="/collections"
+          element={
+            <MainLayout>
+              <CollectionPage />
             </MainLayout>
           }
         />
@@ -90,9 +102,31 @@ function App() {
         />
 
         <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <UserManagement />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/access-control"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <AccessControl />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/admin/resources"
           element={
-            <ProtectedRoute allowedRoles={["ADMIN", "LIBRARIAN"]}>
+            <ProtectedRoute>
               <MainLayout>
                 <ResourceManagement />
               </MainLayout>

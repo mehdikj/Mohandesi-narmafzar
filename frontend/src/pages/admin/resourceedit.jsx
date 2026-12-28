@@ -162,7 +162,9 @@ function ResourceEdit() {
         console.error("Resource edit loading error:", err);
 
         if (isMounted) {
-          setError("دریافت اطلاعات منبع برای ویرایش ناموفق بود.");
+          setError(
+            err?.message || "دریافت اطلاعات منبع برای ویرایش ناموفق بود."
+          );
         }
       } finally {
         if (isMounted) {
@@ -368,7 +370,7 @@ function ResourceEdit() {
           <div>
             <h1>ویرایش منبع</h1>
             <p>
-              اطلاعات این کتاب یا منبع را ویرایش و ذخیره کن.
+              اطلاعات این کتاب یا منبع را ویرایش و ذخیره کن. دسترسی نهایی هنگام ذخیره توسط سرور بررسی می‌شود.
             </p>
           </div>
         </div>

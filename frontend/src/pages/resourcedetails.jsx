@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -120,21 +120,20 @@ function AnimatedBookCover({ src, alt }) {
 
 function ResourceDetails() {
   const { id } = useParams();
-  const { user, isAuthenticated } = useAuth();
-
-  const role = String(user?.role || "").toUpperCase();
-
-  const canEdit =
-    isAuthenticated && ["ADMIN", "LIBRARIAN"].includes(role);
+  const { isAuthenticated, user } = useAuth();
 
   const [resource, setResource] = useState(null);
+  const role = String(user?.role || "").toUpperCase();
+  const canEdit =
+    isAuthenticated &&
+    (role === "ADMIN" || role === "LIBRARIAN" || user?.is_superuser === true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   const [downloadingFileId, setDownloadingFileId] = useState(null);
   const [downloadError, setDownloadError] = useState("");
 
-  const fetchResource = async () => {
+  const fetchResource = useCallback(async () => {
     setLoading(true);
     setError("");
     setResource(null);
@@ -151,11 +150,12 @@ function ResourceDetails() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
-    fetchResource();
-  }, [id]);
+    const timeout = window.setTimeout(() => fetchResource(), 0);
+    return () => window.clearTimeout(timeout);
+  }, [fetchResource]);
 
   const handleDownload = async (file) => {
     if (downloadingFileId !== null) return;

@@ -102,9 +102,13 @@ function ResourceManagement() {
   const [error, setError] = useState("");
   const [expandedVersions, setExpandedVersions] = useState([]);
 
-  const canDelete =
-    user?.role?.toUpperCase() === "ADMIN" ||
+  const normalizedRole = String(user?.role || "").toUpperCase();
+  const isLibraryStaff =
+    normalizedRole === "ADMIN" ||
+    normalizedRole === "LIBRARIAN" ||
     user?.is_superuser === true;
+  const canDelete =
+    normalizedRole === "ADMIN" || user?.is_superuser === true;
 
   const loadResources = useCallback(async (showRefresh = false) => {
     try {
@@ -116,7 +120,9 @@ function ResourceManagement() {
         setLoading(true);
       }
 
-      const response = await getResources();
+      const response = await getResources(
+        isLibraryStaff ? {} : { managed: "true" }
+      );
 
       const items = Array.isArray(response)
         ? response
@@ -131,10 +137,11 @@ function ResourceManagement() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [isLibraryStaff]);
 
   useEffect(() => {
-    loadResources();
+    const timeout = window.setTimeout(() => loadResources(), 0);
+    return () => window.clearTimeout(timeout);
   }, [loadResources]);
 
   const counts = useMemo(() => ({
@@ -240,6 +247,7 @@ function ResourceManagement() {
     }
   };
 
+
   const handleDelete = async (resource) => {
     if (!canDelete) {
       setError("شما مجوز حذف منابع را ندارید.");
@@ -280,13 +288,15 @@ function ResourceManagement() {
       <header className="resource-management-header">
         <div>
           <span className="resource-management-eyebrow">
-            پنل مدیریت کتابخانه
+            {isLibraryStaff ? "پنل مدیریت کتابخانه" : "دسترسی‌های اختصاصی"}
           </span>
 
-          <h1>مدیریت منابع</h1>
+          <h1>{isLibraryStaff ? "مدیریت منابع" : "منابع تحت مدیریت من"}</h1>
 
           <p>
-            مشاهده، ویرایش و مدیریت وضعیت منابع کتابخانه
+            {isLibraryStaff
+              ? "مشاهده، ویرایش و مدیریت وضعیت منابع کتابخانه"
+              : "منابعی که مدیر کتابخانه برای مدیریت آن‌ها به شما مجوز داده است"}
           </p>
         </div>
 
@@ -416,6 +426,10 @@ function ResourceManagement() {
           <div className="resource-management-list">
             {filteredResources.map((resource) => {
               const isBusy = busyId === resource.id;
+              // ResourceSerializer does not expose can_manage; let the backend
+              // authorize the actual update instead of hiding the edit action.
+              const canAttemptManage =
+                isLibraryStaff && (normalizedRole === "ADMIN" || resource.can_manage !== false);
 
               const files = [...(resource.files || [])].sort(
                 (a, b) => b.version - a.version
@@ -579,43 +593,48 @@ function ResourceManagement() {
                   </div>
 
                   <div className="resource-management-actions">
-                    <button
-                      type="button"
-                      className="resource-action edit"
-                      onClick={() =>
-                        navigate(`/admin/resources/${resource.id}/edit`)
-                      }
-                      disabled={isBusy}
-                      title="ویرایش منبع"
-                    >
-                      <Edit3 size={16} />
-                      <span>ویرایش</span>
-                    </button>
+                    {canAttemptManage && (
+                      <>
+                        <button
+                          type="button"
+                          className="resource-action edit"
+                          onClick={() =>
+                            navigate(`/admin/resources/${resource.id}/edit`)
+                          }
+                          disabled={isBusy}
+                          title="ویرایش منبع"
+                        >
+                          <Edit3 size={16} />
+                          <span>ویرایش</span>
+                        </button>
 
-                    {resource.status === "DRAFT" && (
-                      <button
-                        type="button"
-                        className="resource-action publish"
-                        onClick={() => handlePublish(resource)}
-                        disabled={isBusy}
-                        title="انتشار منبع"
-                      >
-                        <Send size={16} />
-                        <span>انتشار</span>
-                      </button>
-                    )}
+                        {resource.status === "DRAFT" && (
+                          <button
+                            type="button"
+                            className="resource-action publish"
+                            onClick={() => handlePublish(resource)}
+                            disabled={isBusy}
+                            title="انتشار منبع"
+                          >
+                            <Send size={16} />
+                            <span>انتشار</span>
+                          </button>
+                        )}
 
-                    {resource.status === "PUBLISHED" && (
-                      <button
-                        type="button"
-                        className="resource-action archive"
-                        onClick={() => handleArchive(resource)}
-                        disabled={isBusy}
-                        title="بایگانی منبع"
-                      >
-                        <Archive size={16} />
-                        <span>بایگانی</span>
-                      </button>
+                        {resource.status === "PUBLISHED" && (
+                          <button
+                            type="button"
+                            className="resource-action archive"
+                            onClick={() => handleArchive(resource)}
+                            disabled={isBusy}
+                            title="بایگانی منبع"
+                          >
+                            <Archive size={16} />
+                            <span>بایگانی</span>
+                          </button>
+                        )}
+
+                      </>
                     )}
 
                     {canDelete && (

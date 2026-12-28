@@ -29,9 +29,28 @@ export const getCurrentUser = async () => {
   return response.data;
 };
 
-// خروج کاربر
+// خروج امن: نشست محلی فوراً پاک می‌شود و توکن Refresh نیز در سرور باطل می‌شود.
 export const logoutUser = () => {
+  const accessToken = localStorage.getItem("access_token");
+  const refreshToken = localStorage.getItem("refresh_token");
+
   localStorage.removeItem("access_token");
   localStorage.removeItem("refresh_token");
   localStorage.removeItem("user");
+
+  if (accessToken && refreshToken) {
+    api.post(
+      "/auth/logout/",
+      { refresh: refreshToken },
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    ).catch(() => {
+      // Local logout remains complete even when the server cannot be reached.
+    });
+  }
+};
+
+// تغییر رمز عبور حساب کاربری
+export const changePassword = async (passwordData) => {
+  const response = await api.post("/auth/password/change/", passwordData);
+  return response.data;
 };

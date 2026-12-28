@@ -801,3 +801,21 @@
     flex-wrap: wrap;
   }
 }
+
+/* Restore archived resources */
+.resource-action.restore {
+  border-color: rgba(102, 126, 234, 0.24);
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.08);
+}
+.resource-action.restore:hover:not(:disabled) {
+  color: #fff;
+  border-color: #667eea;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .resource-management-page { padding-top: 16px; }
+  .resource-management-header { gap: 12px; }
+  .resource-management-actions { flex-wrap: wrap; }
+}
