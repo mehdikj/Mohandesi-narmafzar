@@ -20,6 +20,10 @@ import ResourceManagement from "./pages/admin/resourcemanagement";
 import UserManagement from "./pages/admin/usermanagement";
 import AccessControl from "./pages/admin/accesscontrol";
 import CollectionPage from "./pages/collections";
+import PlanList from "./pages/subscriptions/planlist";
+import MySubscriptions from "./pages/subscriptions/mysubscriptions";
+import SubscriptionPlansAdmin from "./pages/admin/subscriptionplans";
+import AdminSubscriptions from "./pages/admin/adminsubscriptions";
 
 import "./App.css";
 
@@ -87,6 +91,48 @@ function App() {
             <MainLayout>
               <Favorites />
             </MainLayout>
+          }
+        />
+
+        <Route
+          path="/subscription-plans"
+          element={
+            <MainLayout>
+              <PlanList />
+            </MainLayout>
+          }
+        />
+
+        <Route
+          path="/my-subscriptions"
+          element={
+            <ProtectedRoute>
+              <MainLayout>
+                <MySubscriptions />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/subscription-plans"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <SubscriptionPlansAdmin />
+              </MainLayout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/subscriptions"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN"]}>
+              <MainLayout>
+                <AdminSubscriptions />
+              </MainLayout>
+            </ProtectedRoute>
           }
         />
 

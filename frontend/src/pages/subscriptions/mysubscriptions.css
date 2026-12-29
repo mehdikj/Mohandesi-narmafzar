@@ -1,0 +1,166 @@
+.my-subscriptions-page { max-width: 1160px; }
+.my-subscriptions-page > * { min-width: 0; }
+.my-subscriptions-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 3px 0 23px; }
+.my-subscriptions-heading .subscription-section-kicker { display: inline-flex; align-items: center; gap: 6px; }
+.my-subscriptions-heading h1 { margin: 7px 0 7px; font-size: clamp(22px, 2.4vw, 29px); font-weight: 950; letter-spacing: -.4px; }
+.my-subscriptions-heading p { max-width: 670px; margin: 0; color: var(--text-secondary); font-size: 11px; line-height: 1.9; }
+.my-subscriptions-heading-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.my-subscriptions-heading-actions .subscription-primary-button { min-height: 40px; }
+.my-subscriptions-overview { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.my-subscription-overview-card { position: relative; min-height: 92px; display: flex; align-items: center; gap: 12px; padding: 15px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.my-subscription-overview-card.overview-primary { border-color: color-mix(in srgb, var(--primary) 38%, var(--border)); background: linear-gradient(120deg, color-mix(in srgb, var(--primary) 9%, var(--surface)), var(--surface)); }
+.my-overview-icon { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.my-subscription-overview-card > div { display: grid; gap: 4px; }
+.my-subscription-overview-card strong { color: var(--text-primary); font-size: 22px; font-weight: 950; font-variant-numeric: tabular-nums; line-height: 1; }
+.my-subscription-overview-card small { color: var(--text-secondary); font-size: 10px; }
+.my-subscription-overview-card > i { position: absolute; top: 10px; left: 12px; color: var(--primary); font-size: 8px; font-style: normal; font-weight: 800; }
+
+.my-subscriptions-current-panel,
+.my-subscriptions-history-section,
+.my-subscriptions-payments-section { padding: 20px; border: 1px solid var(--border); border-radius: 19px; background: var(--surface); box-shadow: var(--shadow-sm); }
+.my-subscriptions-current-panel { margin-bottom: 18px; }
+.my-subscriptions-history-section,
+.my-subscriptions-payments-section { margin-top: 17px; }
+.my-subscriptions-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 13px; margin-bottom: 16px; }
+.my-subscriptions-panel-heading h2 { margin: 5px 0 3px; font-size: 16px; font-weight: 900; }
+.my-subscriptions-panel-heading p { margin: 4px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.8; }
+.my-subscriptions-panel-mark { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); background: var(--surface-raised); font-size: 9px; white-space: nowrap; }
+.my-subscriptions-panel-mark svg { color: var(--primary); }
+.my-current-subscription-card { padding: 17px; border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border)); border-radius: 15px; background: linear-gradient(125deg, color-mix(in srgb, var(--primary) 7%, var(--surface)), var(--surface)); }
+.my-current-subscription-main { display: flex; align-items: center; gap: 12px; }
+.my-current-subscription-icon { width: 52px; height: 52px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 16px; color: white; background: linear-gradient(135deg, #667eea, #764ba2); box-shadow: 0 8px 19px rgba(102,126,234,.2); }
+.my-current-subscription-main > div { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+.my-current-kicker { flex-basis: 100%; color: var(--text-secondary); font-size: 9px; font-weight: 750; }
+.my-current-subscription-main h3 { margin: 0; font-size: 16px; font-weight: 900; overflow-wrap: anywhere; }
+.subscription-status-pill { display: inline-flex; align-items: center; justify-content: center; gap: 5px; max-width: 100%; padding: 6px 10px; border: 1px solid transparent; border-radius: 999px; font-size: 9px; font-weight: 850; white-space: nowrap; }
+.subscription-status-pill.active { color: var(--success); background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 20%, transparent); }
+.subscription-status-pill.cancelled,
+.subscription-status-pill.failed { color: var(--danger); background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 20%, transparent); }
+.subscription-status-pill.expired { color: var(--text-secondary); background: var(--surface-hover); border-color: var(--border); }
+.subscription-status-pill.pending { color: var(--warning); background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 20%, transparent); }
+.my-current-subscription-dates { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 19px; }
+.my-current-subscription-dates > div { display: grid; grid-template-columns: 19px minmax(0,1fr); align-items: center; gap: 3px 7px; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
+.my-current-subscription-dates svg { grid-row: span 2; color: var(--primary); }
+.my-current-subscription-dates span { color: var(--text-secondary); font-size: 9px; }
+.my-current-subscription-dates strong { color: var(--text-primary); font-size: 11px; font-weight: 850; }
+.my-current-subscription-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--border); }
+.my-current-subscription-footer > span { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 9px; }
+.my-current-subscription-footer > span svg { color: var(--success); }
+.my-cancel-subscription-button { min-height: 34px; padding: 0 11px; border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border)); border-radius: 9px; color: var(--danger); background: var(--danger-bg); font-family: inherit; font-size: 9px; font-weight: 850; }
+.my-cancel-subscription-button:hover { border-color: var(--danger); }
+.my-subscriptions-empty-current { display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px dashed var(--border); border-radius: 13px; background: var(--surface-raised); }
+.my-subscriptions-empty-current > span { width: 43px; height: 43px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 13px; color: var(--primary); background: color-mix(in srgb, var(--primary) 11%, var(--surface)); }
+.my-subscriptions-empty-current > div { flex: 1; }
+.my-subscriptions-empty-current strong { font-size: 11px; font-weight: 850; }
+.my-subscriptions-empty-current p { margin: 4px 0 0; color: var(--text-secondary); font-size: 10px; line-height: 1.8; }
+.my-subscriptions-empty-current > a { display: inline-flex; align-items: center; gap: 5px; color: var(--primary); font-size: 10px; font-weight: 850; text-decoration: none; white-space: nowrap; }
+.my-subscriptions-inline-state { display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-secondary); background: var(--surface-raised); }
+.my-subscriptions-inline-state > svg { flex: 0 0 auto; color: var(--danger); }
+.my-subscriptions-inline-state div { flex: 1; display: grid; gap: 4px; }
+.my-subscriptions-inline-state strong { color: var(--text-primary); font-size: 11px; }
+.my-subscriptions-inline-state span { font-size: 10px; line-height: 1.8; overflow-wrap: anywhere; }
+.my-subscriptions-inline-state button { border: 0; color: var(--primary); background: transparent; font-family: inherit; font-size: 10px; font-weight: 800; }
+.my-subscriptions-simple-error { padding: 12px; border-radius: 11px; color: var(--danger); background: var(--danger-bg); font-size: 10px; line-height: 1.8; }
+
+.my-subscription-history-list { display: grid; gap: 8px; }
+.my-subscription-history-card { display: grid; grid-template-columns: minmax(170px,1.3fr) repeat(2, minmax(95px,.8fr)) auto auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.my-history-plan { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.my-history-plan > span { width: 35px; height: 35px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; color: var(--primary); background: color-mix(in srgb, var(--primary) 11%, var(--surface)); }
+.my-history-plan > div { min-width: 0; display: grid; gap: 3px; }
+.my-history-plan strong { font-size: 10px; font-weight: 850; overflow-wrap: anywhere; }
+.my-history-plan small { color: var(--text-secondary); font-size: 8px; }
+.my-history-date { display: grid; gap: 4px; }
+.my-history-date small { color: var(--text-secondary); font-size: 8px; }
+.my-history-date strong { font-size: 9px; font-weight: 800; }
+.my-history-cancel { min-height: 30px; padding: 0 8px; border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border)); border-radius: 8px; color: var(--danger); background: var(--danger-bg); font-family: inherit; font-size: 9px; font-weight: 800; }
+.my-payment-list { display: grid; gap: 8px; }
+.my-payment-card { display: grid; grid-template-columns: minmax(170px,1.3fr) minmax(100px,.7fr) auto auto; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.my-payment-leading { display: flex; align-items: center; gap: 9px; }
+.my-payment-leading > span { width: 35px; height: 35px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; color: var(--primary); background: color-mix(in srgb, var(--primary) 11%, var(--surface)); }
+.my-payment-leading > div { display: grid; gap: 3px; }
+.my-payment-leading strong { font-size: 10px; font-weight: 850; }
+.my-payment-leading small { color: var(--text-secondary); font-size: 8px; }
+.my-payment-amount { display: grid; gap: 3px; }
+.my-payment-amount small { color: var(--text-secondary); font-size: 8px; }
+.my-payment-amount strong { font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.my-payment-detail-button { min-height: 31px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; color: var(--primary); background: var(--surface); font-family: inherit; font-size: 9px; font-weight: 800; }
+.my-payment-detail-button:disabled { opacity: .6; cursor: wait; }
+.my-subscriptions-empty { min-height: 140px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: var(--text-secondary); text-align: center; }
+.my-subscriptions-empty svg { color: var(--primary); }
+.my-subscriptions-empty strong { color: var(--text-primary); font-size: 11px; }
+.my-subscriptions-empty span { font-size: 9px; line-height: 1.8; }
+.my-subscriptions-footnote { display: flex; align-items: flex-start; gap: 7px; margin: 16px 2px 0; color: var(--text-secondary); font-size: 9px; line-height: 1.8; }
+.my-subscriptions-footnote svg { flex: 0 0 auto; margin-top: 1px; color: var(--primary); }
+
+.my-subscription-confirm-modal { width: min(430px,100%); padding: 25px; border: 1px solid var(--border); border-radius: 20px; color: var(--text-primary); background: var(--surface); box-shadow: 0 25px 70px rgba(8,12,35,.25); text-align: center; }
+.my-confirm-icon { width: 53px; height: 53px; display: grid; place-items: center; margin: 0 auto 13px; border-radius: 17px; color: var(--danger); background: var(--danger-bg); }
+.my-subscription-confirm-modal h2 { margin: 0 0 8px; font-size: 16px; font-weight: 900; }
+.my-subscription-confirm-modal p { margin: 0; color: var(--text-secondary); font-size: 10px; line-height: 2; }
+.my-confirm-actions { display: flex; justify-content: center; gap: 9px; margin-top: 19px; }
+.my-confirm-danger-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; color: #fff; background: #bf4253; font-family: inherit; font-size: 10px; font-weight: 850; }
+.my-confirm-danger-button:disabled { opacity: .65; cursor: wait; }
+.my-payment-detail-modal { width: min(560px,100%); max-height: min(90dvh,760px); overflow-y: auto; border: 1px solid var(--border); border-radius: 20px; color: var(--text-primary); background: var(--surface); box-shadow: 0 25px 70px rgba(8,12,35,.25); }
+.my-payment-detail-modal > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.my-payment-detail-modal > header > div { display: flex; align-items: center; gap: 10px; }
+.my-payment-detail-icon { width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: linear-gradient(135deg,#667eea,#764ba2); }
+.my-payment-detail-modal h2 { margin: 0 0 4px; font-size: 14px; font-weight: 900; }
+.my-payment-detail-modal header p { margin: 0; color: var(--text-secondary); font-size: 9px; }
+.my-payment-detail-modal header button { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 9px; color: var(--text-secondary); background: var(--surface-hover); }
+.my-payment-detail-content { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 17px; }
+.my-payment-detail-content > div:not(.my-payment-detail-status):not(.subscription-inline-error) { display: grid; gap: 5px; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
+.my-payment-detail-content small { color: var(--text-secondary); font-size: 8px; }
+.my-payment-detail-content strong { color: var(--text-primary); font-size: 9px; font-weight: 800; overflow-wrap: anywhere; }
+.my-payment-detail-status { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
+.my-payment-detail-status > span { color: var(--text-secondary); font-size: 10px; }
+.my-payment-detail-content .subscription-inline-error { grid-column: 1 / -1; }
+.my-payment-authority { direction: ltr; text-align: left; font-family: ui-monospace, monospace; font-size: 8px !important; }
+.my-payment-detail-loading { min-height: 140px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--text-secondary); font-size: 10px; }
+.my-subscriptions-page .subscription-notice.is-error { color: var(--danger); background: var(--danger-bg); border-color: color-mix(in srgb, var(--danger) 22%, var(--border)); }
+.my-subscriptions-page .subscription-notice.is-success { color: var(--success); background: var(--success-bg); border-color: color-mix(in srgb, var(--success) 22%, var(--border)); }
+
+@media (max-width: 980px) {
+  .my-subscriptions-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .my-subscription-history-card { grid-template-columns: minmax(0,1fr) repeat(2,minmax(90px,.7fr)) auto; }
+  .my-history-cancel { grid-column: 2 / -1; justify-self: end; }
+}
+@media (max-width: 700px) {
+  .my-subscriptions-heading { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .my-subscriptions-heading-actions { width: 100%; justify-content: space-between; }
+  .my-subscriptions-overview { gap: 8px; }
+  .my-subscription-overview-card { min-height: 78px; padding: 11px; gap: 9px; }
+  .my-overview-icon { width: 36px; height: 36px; border-radius: 11px; }
+  .my-subscription-overview-card strong { font-size: 19px; }
+  .my-subscriptions-current-panel, .my-subscriptions-history-section, .my-subscriptions-payments-section { padding: 14px; border-radius: 15px; }
+  .my-subscriptions-panel-heading { flex-direction: column; }
+  .my-subscriptions-panel-mark { align-self: flex-start; }
+  .my-current-subscription-dates { gap: 7px; }
+  .my-current-subscription-dates > div { padding: 9px; }
+  .my-current-subscription-footer { align-items: flex-start; flex-direction: column; }
+  .my-subscription-history-card { grid-template-columns: minmax(0,1fr) auto; gap: 9px 10px; }
+  .my-history-plan { grid-column: 1 / -1; }
+  .my-history-date { grid-column: auto; }
+  .my-history-cancel { grid-column: auto; justify-self: stretch; }
+  .my-payment-card { grid-template-columns: minmax(0,1fr) auto; gap: 9px; }
+  .my-payment-leading { grid-column: 1 / -1; }
+  .my-payment-amount { grid-column: 1; }
+  .my-payment-detail-button { grid-column: 2; grid-row: 2; }
+  .my-payment-card > .subscription-status-pill { grid-column: 1 / -1; justify-self: start; }
+}
+@media (max-width: 430px) {
+  .my-subscriptions-heading h1 { font-size: 21px; }
+  .my-subscriptions-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .my-subscription-overview-card > i { display: none; }
+  .my-current-subscription-main { align-items: flex-start; }
+  .my-current-subscription-main > div { align-items: flex-start; }
+  .my-current-subscription-dates { grid-template-columns: minmax(0,1fr); }
+  .my-subscriptions-empty-current { align-items: flex-start; flex-wrap: wrap; }
+  .my-subscriptions-empty-current > a { margin-right: 55px; }
+  .my-payment-detail-content { grid-template-columns: minmax(0,1fr); }
+  .my-payment-detail-status, .my-payment-detail-content .subscription-inline-error { grid-column: 1; }
+  .my-subscription-confirm-modal { padding: 20px 16px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .my-subscriptions-heading { align-items: center; }
+  .my-subscriptions-overview { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .subscription-modal-backdrop { align-items: flex-start; }
+}
